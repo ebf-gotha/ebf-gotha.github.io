@@ -1,12 +1,12 @@
 {
   "meta": {
-    "stand": "2026-12-18",
+    "stand": "2026-12-20",
     "titel": "Störsuchplan Eisenbahnbetriebsfeld Gotha",
     "hinweis": "Gerüst: Räume, Betriebsstellen und Stellwerke stammen aus den Schulunterlagen. Klappen, Elemente und Störungen sind noch nicht erfasst.",
     "version": 1
   },
   "anlage": {
-    "kurz": "Technologisches Labor Eisenbahnbetrieb der Fachschule Gotha: eine Modellbahnanlage in Spur H0, die von originalen Stellwerken gesteuert wird.",
+    "kurz": "Technologisches Labor 1 Eisenbahnbetrieb der Fachschule Gotha: eine Modellbahnanlage in Spur H0, die von originalen Stellwerken gesteuert wird.",
     "name": "Eisenbahnbetriebsfeld Gotha",
     "quellen": [
       "Laborkonzeption 1995, Kap. 1 Istanalyse und Anlage 2 Übersicht der Sicherungstechnik",
@@ -228,7 +228,7 @@
     "uebersichtsplan": {
       "bild": "plaene/uebersichtsplan-2025.jpg",
       "text": "Der Plan zeigt das ganze Betriebsfeld auf einen Blick: den elektrifizierten Hauptring, den Nebenring ohne Fahrleitung und alle Betriebsstellen. Er ist sicherungstechnisch unvollständig und nicht maßstäblich.",
-      "titel": "Übersichtsplan Betriebsfeld 2025",
+      "titel": "Übersichtsplan Betriebsfeld ",
       "hinweis": "Stand 15.12.2024. Zeichnung der Fachschule. Antippen zum Vergrößern."
     }
   },
@@ -300,7 +300,513 @@
       ]
     }
   ],
-  "klappen": [],
+  "klappen": [
+    {
+      "nr": "+K001",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K002",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K003",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K004",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K005",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K006",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K007",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K008",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K009",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K010",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K011",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K012",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K013",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K014",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K015",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K016",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K017",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K018",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K019",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K020",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K021",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K022",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K023",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K024",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K025",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K026",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K027",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K028",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K029",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K030",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K031",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K032",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K033",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K034",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K035",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K036",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K037",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K038",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K039",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K040",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K041",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K042",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K043",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K044",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K045",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K046",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K047",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K048",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K049",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K050",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K051",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K052",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K053",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K054",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K055",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K056",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K057",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K058",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K059",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K060",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K061",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K062",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K063",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K064",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K065",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K066",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K067",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K068",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K069",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K070",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K071",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K072",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K073",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K074",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K075",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K076",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K077",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K078",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K079",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K080",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K081",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K082",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K083",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K084",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K085",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K086",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K087",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K088",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K089",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K090",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K091",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K092",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K093",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K094",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K095",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K096",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K097",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K098",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K099",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K100",
+      "lage": "",
+      "raum": ""
+    },
+    {
+      "nr": "+K101",
+      "lage": "",
+      "raum": ""
+    }
+  ],
   "elemente": [
     {
       "id": "e-hoe-gl1",
@@ -4335,13 +4841,25 @@
           "ab": "",
           "an": "10:22",
           "nr": "64674",
-          "bem": "wegsetzen nach Gl. 3a (V) ↯ DGS 43576 W (10:07) 10:24 2 (Adorf) Langmoor Lokwechsel | alte Lok wegsetzen nach Gl. 3b | neue E-Lok ankuppeln aus Gl. 3a",
+          "bem": "wegsetzen nach Gl. 3a",
           "von": "Adorf",
           "zug": "Tfzf",
           "nach": "Hörsel",
           "tage": "W",
           "durch": "",
           "gleis": "3"
+        },
+        {
+          "ab": "10:24",
+          "an": "(10:07)",
+          "nr": "43576",
+          "bem": "Lokwechsel | alte Lok wegsetzen nach Gl. 3b | neue E-Lok ankuppeln aus Gl. 3a",
+          "von": "(Adorf)",
+          "zug": "DGS",
+          "nach": "Langmoor",
+          "tage": "W",
+          "durch": "",
+          "gleis": "2"
         },
         {
           "ab": "10:27",
@@ -4665,13 +5183,25 @@
           "ab": "12:08",
           "an": "",
           "nr": "64684",
-          "bem": "bereitstellen aus Gl. 3a RB 14171 W 12:12 12:13 1 Langmoor Adorf",
+          "bem": "bereitstellen aus Gl. 3a",
           "von": "Hörsel",
           "zug": "Tfzf",
           "nach": "Langmoor",
           "tage": "tgl",
           "durch": "",
           "gleis": "3"
+        },
+        {
+          "ab": "12:13",
+          "an": "12:12",
+          "nr": "14171",
+          "bem": "",
+          "von": "Langmoor",
+          "zug": "RB",
+          "nach": "Adorf",
+          "tage": "W",
+          "durch": "",
+          "gleis": "1"
         },
         {
           "ab": "",
@@ -6461,7 +6991,7 @@
     },
     {
       "id": "fp-langmoor-2025-12-03-ffz-qlmr-18-20-1-",
-      "tage": "(1)",
+      "tage": "",
       "datei": "2025-12-03 FfZ QLMR 18-20 (1)",
       "zeilen": [
         {
@@ -12380,6 +12910,592 @@
       ],
       "fenster": "10–12 Uhr · Mittellast",
       "betriebsstelle": "langmoor"
+    },
+    {
+      "id": "fp-mittellast-qsh",
+      "tage": "",
+      "datei": "Aus der Grafik abgeleitet (Mittellastfahrplan 2012), unvollständig – nur eindeutig zuordenbare Züge",
+      "zeilen": [
+        {
+          "ab": "10:02",
+          "an": "",
+          "nr": "17000",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "RB",
+          "nach": "Tessin - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:04",
+          "an": "",
+          "nr": "701",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Langmoor - Hörsel",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "10:10",
+          "nr": "53302",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Hörsel - Langmoor",
+          "zug": "FZ",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:12",
+          "an": "",
+          "nr": "53304",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "FZ",
+          "nach": "Tessin - Adorf - Hörsel - Langmoor",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "10:19",
+          "nr": "700",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Hörsel - Langmoor",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:19",
+          "an": "",
+          "nr": "85311",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "Tfzf (D)",
+          "nach": "Langmoor - Hörsel",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:22",
+          "an": "",
+          "nr": "702",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Tessin - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:28",
+          "an": "",
+          "nr": "17005",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "RB",
+          "nach": "Langmoor - Hörsel - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "10:34",
+          "nr": "60008",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Langmoor",
+          "zug": "CS",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "10:38",
+          "nr": "703",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Tessin",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:41",
+          "an": "",
+          "nr": "705",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Langmoor - Hörsel - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:45",
+          "an": "",
+          "nr": "60021",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "CS",
+          "nach": "Langmoor - Hörsel",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "10:50",
+          "nr": "17004",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Hörsel - Langmoor",
+          "zug": "RB",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "10:50",
+          "nr": "17003",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Tessin",
+          "zug": "RB",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "10:57",
+          "nr": "704",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Hörsel - Langmoor",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:02",
+          "an": "",
+          "nr": "17006",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "RB",
+          "nach": "Tessin - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:04",
+          "an": "",
+          "nr": "707",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Langmoor - Hörsel",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "11:10",
+          "nr": "53308",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Hörsel - Langmoor",
+          "zug": "FZ",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:12",
+          "an": "",
+          "nr": "53310",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "FZ",
+          "nach": "Tessin - Adorf - Hörsel - Langmoor",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "11:19",
+          "nr": "706",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Hörsel - Langmoor",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:19",
+          "an": "",
+          "nr": "85317",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "Tfzf (D)",
+          "nach": "Langmoor - Hörsel",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:22",
+          "an": "",
+          "nr": "708",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Tessin - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:28",
+          "an": "",
+          "nr": "17011",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "RB",
+          "nach": "Langmoor - Hörsel - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "11:34",
+          "nr": "60014",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Langmoor",
+          "zug": "CS",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "11:38",
+          "nr": "709",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Tessin",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:41",
+          "an": "",
+          "nr": "711",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Langmoor - Hörsel - Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:45",
+          "an": "",
+          "nr": "60027",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie beginnt hier, Gleis nicht angegeben.",
+          "von": "Schönhausen",
+          "zug": "CS",
+          "nach": "Langmoor - Hörsel",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "11:50",
+          "nr": "17010",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Hörsel - Langmoor",
+          "zug": "RB",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "11:50",
+          "nr": "17009",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Adorf - Tessin",
+          "zug": "RB",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "",
+          "an": "11:57",
+          "nr": "710",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012. Die Linie endet hier, Gleis nicht angegeben.",
+          "von": "Hörsel - Langmoor",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        }
+      ],
+      "fenster": "10–12 Uhr · Mittellast",
+      "betriebsstelle": "schoenhausen"
+    },
+    {
+      "id": "fp-mittellast-qts",
+      "tage": "",
+      "datei": "Aus der Grafik abgeleitet (Mittellastfahrplan 2012), unvollständig – nur eindeutig zuordenbare Züge",
+      "zeilen": [
+        {
+          "ab": "10:08",
+          "an": "durch",
+          "nr": "17000",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Schönhausen",
+          "zug": "RB",
+          "nach": "Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:15",
+          "an": "durch",
+          "nr": "58707",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "DGS",
+          "nach": "Neben",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:19",
+          "an": "durch",
+          "nr": "53304",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Schönhausen",
+          "zug": "FZ",
+          "nach": "Adorf - Hörsel - Langmoor",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:27",
+          "an": "durch",
+          "nr": "702",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:33",
+          "an": "durch",
+          "nr": "703",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:44",
+          "an": "durch",
+          "nr": "17003",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "RB",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:49",
+          "an": "durch",
+          "nr": "14002",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet. Laut Fahrplan Adorf aus Carolafels; die Linie beginnt in Tessin, kommt also vom Nebenring.",
+          "von": "Mühlbach",
+          "zug": "RB",
+          "nach": "Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "10:55",
+          "an": "durch",
+          "nr": "14005",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "RB",
+          "nach": "Mühlbach",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:08",
+          "an": "durch",
+          "nr": "17006",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Schönhausen",
+          "zug": "RB",
+          "nach": "Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:15",
+          "an": "durch",
+          "nr": "58713",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "DGS",
+          "nach": "Neben",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:19",
+          "an": "durch",
+          "nr": "53310",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Schönhausen",
+          "zug": "FZ",
+          "nach": "Adorf - Hörsel - Langmoor",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:27",
+          "an": "durch",
+          "nr": "708",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Schönhausen",
+          "zug": "ICE",
+          "nach": "Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:33",
+          "an": "durch",
+          "nr": "709",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "ICE",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:44",
+          "an": "durch",
+          "nr": "17009",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "RB",
+          "nach": "Schönhausen",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:49",
+          "an": "durch",
+          "nr": "14008",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet. Laut Fahrplan Adorf aus Carolafels; die Linie beginnt in Tessin, kommt also vom Nebenring.",
+          "von": "Mühlbach",
+          "zug": "RB",
+          "nach": "Adorf",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        },
+        {
+          "ab": "11:55",
+          "an": "durch",
+          "nr": "14011",
+          "bem": "Minute aus der Grafik des Mittellastfahrplans 2012, ohne Halt eingezeichnet.",
+          "von": "Adorf",
+          "zug": "RB",
+          "nach": "Mühlbach",
+          "tage": "",
+          "durch": "",
+          "gleis": ""
+        }
+      ],
+      "fenster": "10–12 Uhr · Mittellast",
+      "betriebsstelle": "tessin"
+    },
+    {
+      "id": "fp-mxsz1hhpekpy",
+      "tage": "",
+      "datei": "",
+      "zeilen": [],
+      "fenster": "",
+      "betriebsstelle": "bk-gruen"
+    },
+    {
+      "id": "fp-mxsz1iidp3o7",
+      "tage": "",
+      "datei": "",
+      "zeilen": [],
+      "fenster": "",
+      "betriebsstelle": "bk-gruen"
     }
   ],
   "stoerungen": [],
@@ -12438,7 +13554,7 @@
         },
         {
           "feld": "Signale",
-          "wert": "Va (km 4,796), A (km 5,490), B (km 5,600), Vb (km 6,300)"
+          "wert": "Va (km 4,796), A (km 5,480), B (km 5,600), Vb (km 6,300)"
         },
         {
           "feld": "Zugfahrstraßen",
@@ -12518,6 +13634,22 @@
         {
           "feld": "Noch offen",
           "wert": "Streckenblock Richtung Adorf steht im Streckenbuch mal als AB 60, mal als AB 63. Die Signaltabelle von Adorf nennt AB 63. Das muss an der Anlage geklärt werden."
+        },
+        {
+          "feld": "Strecken (Lageplan)",
+          "wert": "Nach Adorf: Hauptbahn, Vmax 160 km/h, elektrifiziert 15 kV 16 2/3 Hz, AB 63, zweigleisig. Nach Langmoor: Hauptbahn, elektrifiziert, Relaisblock RB II BSA, Gegenstelle Felderblock, zweigleisig; Vmax 160 km/h laut Lageplan Langmoor."
+        },
+        {
+          "feld": "Durchrutschwege (Lageplan)",
+          "wert": "Signal 14 bis So 12 W1 (203 m, Fahrstraße 16/2); 12 bis Spitze W2 (114 m, 16/3 und 18/3); 13 bis So 12 W5 (100 m, 11/3); 15 bis So 12 W7 (134 m, 11/1)"
+        },
+        {
+          "feld": "Abstand vom Gefahrpunkt (Lageplan)",
+          "wert": "Signal 11: Ra 10, 200 m. Signale 16 und 18: Ra 10, je 203 m. Kein Gefälle über 10 ‰"
+        },
+        {
+          "feld": "Durchfahrten zugelassen (Lageplan)",
+          "wert": "Von Langmoor nach Adorf Gleis 1: 11/1 – 15. Von Adorf nach Langmoor Gleis 2: 16/2 – 14, Gleis 3: 18/3 – 12"
         }
       ],
       "stellwerke": [
@@ -12863,6 +13995,10 @@
         {
           "feld": "Tastenfarben",
           "wert": "grau 2, gelb 3, grün 4, rot 5, blau 7, schwarz 8; Drucktasten 3s (41/42, 43/44, 51/52), 1ö (53/54)"
+        },
+        {
+          "feld": "Strecken (Lageplan)",
+          "wert": "Nach Adorf und nach Neben: Hauptbahn, Vmax 120 km/h, nicht elektrifiziert, AB 70, eingleisig."
         }
       ],
       "stellwerke": [
@@ -13405,6 +14541,22 @@
         {
           "feld": "Noch offen",
           "wert": "Signaltabelle und Pultplan nennen 125, 461 und 462 (Strecken Richtung Hörsel und Carolafels), die als Elemente in der App noch fehlen. Der Pultplan zeigt außerdem S460. Das Vorsignal V68 steht im Pultplan und in der App, aber nicht in der Signaltabelle. Der Stelltischplan in Grundstellung ist noch nicht ausgewertet."
+        },
+        {
+          "feld": "Strecken (Lageplan)",
+          "wert": "Nach Hörsel: Hauptbahn, Vmax 160 km/h, elektrifiziert 15 kV 16 2/3 Hz, AB 63, zweigleisig. Nach Tessin (Grün): Hauptbahn, Vmax 120 km/h, elektrifiziert, Relaisblock RB II 60, Gegenstelle Felderblock, zweigleisig. Nach Carolafels: Hauptbahn, Vmax 120 km/h, nicht elektrifiziert, AB 70, eingleisig; Nebenbahn, Vmax 50 km/h, nicht elektrifiziert, ohne Streckenblock, eingleisig."
+        },
+        {
+          "feld": "Durchrutschwege (Lageplan)",
+          "wert": "Signal 42 bis Isolierstoß W2/1II (100 m, Fahrstraße 66/1); 40 bis Isolierstoß W1/2II (146 m, 66/2); 44 bis Isolierstoß W3/3I (51 m, 66/3 und 68/3); 46 bis So 12 W4 (50 m, 66/5 und 68/5); 48 bis So 12 W4 (50 m, 68/7); 55 bis Isolierstoß 1II/W14 (100 m, 37/1); 57 bis Isolierstoß 3I/W12 (50 m, 37/3)"
+        },
+        {
+          "feld": "Abstand vom Gefahrpunkt (Lageplan)",
+          "wert": "Signale 37, 66 und 68: Ra 10, je 200 m, kein Gefälle über 10 ‰"
+        },
+        {
+          "feld": "Durchfahrten zugelassen (Lageplan)",
+          "wert": "Von Hörsel nach Tessin Gleis 1: 37/1 – 55. Von Hörsel nach Carolafels Gleis 3: 37/3 – 57/C. Von Tessin nach Hörsel Gleis 1: 66/1 – 42/S1, Gleis 2: 66/2 – 40. Von Carolafels nach Hörsel Gleis 3: 68/3 – 44/S1 und 68/3 – 44/S2"
         }
       ],
       "stellwerke": [
@@ -13572,6 +14724,22 @@
         {
           "feld": "Stand der Unterlage",
           "wert": "Verschlusspläne W1 und B2: 11/2018, geprüft 03/2019"
+        },
+        {
+          "feld": "Strecken (Lageplan)",
+          "wert": "Nach Schönhausen: Hauptbahn, Vmax 120 km/h, elektrifiziert 15 kV 16 2/3 Hz, Felderblock, Gegenstelle Felderblock, zweigleisig. Nach Hörsel: Hauptbahn, Vmax 160 km/h, elektrifiziert, Felderblock, Gegenstelle Relaisblock RB II BSA, zweigleisig."
+        },
+        {
+          "feld": "Durchrutschwege (Lageplan)",
+          "wert": "Signal C bis So 12 W1 (116 m, Fahrstraße g/2); D bis So 12 W3 (69 m, g/1)"
+        },
+        {
+          "feld": "Abstand vom Gefahrpunkt (Lageplan)",
+          "wert": "Signal A: So 12 W2b, 325 m, Gefälle 18 ‰. Signal G: Ra 10, 203 m, Gefälle 12 ‰"
+        },
+        {
+          "feld": "Durchfahrten zugelassen (Lageplan)",
+          "wert": "Von Schönhausen nach Hörsel Gleis 3: a. Von Hörsel nach Schönhausen Gleis 2: g/2 – c"
         }
       ],
       "stellwerke": [
@@ -13915,6 +15083,10 @@
         {
           "feld": "Noch offen (Pultplan)",
           "wert": "Im Pultplan stehen auch die Beschriftungen Ts, Nb, Bf. Mühlbach und Wl 101-112. Sie passen nicht zu Neben (Mü, Ca, Wl 201-215) und stammen vermutlich aus der Vorlage von Mühlbach. Vor Ort prüfen."
+        },
+        {
+          "feld": "Strecken (Lageplan)",
+          "wert": "Nach Carolafels und nach Mühlbach: Hauptbahn, Vmax 120 km/h, nicht elektrifiziert, AB 70, eingleisig."
         }
       ],
       "stellwerke": [
@@ -14165,6 +15337,22 @@
         {
           "feld": "Stand der Unterlage",
           "wert": "Verschlusspläne B1 und W2: 11/2017, geprüft 03/2018"
+        },
+        {
+          "feld": "Strecken (Lageplan)",
+          "wert": "Nach Langmoor: Hauptbahn, Vmax 120 km/h, elektrifiziert 15 kV 16 2/3 Hz, Felderblock, Gegenstelle Felderblock, zweigleisig. Nach Heide (Tessin): Hauptbahn, elektrifiziert, Felderblock, Gegenstelle Felderblock, eingleisig; Vmax 120 km/h laut Lageplan Blockstelle Heide."
+        },
+        {
+          "feld": "Durchrutschwege (Lageplan)",
+          "wert": "Signal G bis So 12 W12 a/b (91 m, Fahrstraße a2/2); F bis So 12 W11 c/d (65 m, a2/3); B bis So 12 W1 (220 m, h1); C bis So 12 W3 (88 m, h2/3). Hoch- und Tiefstellung der Fahrstraßennamen wie im Plan, Schreibweise noch am Original prüfen"
+        },
+        {
+          "feld": "Abstand vom Gefahrpunkt (Lageplan)",
+          "wert": "Signal A: Ra 10, 200 m. Signal H: Ra 10, 252 m. Kein Gefälle über 10 ‰"
+        },
+        {
+          "feld": "Durchfahrten zugelassen (Lageplan)",
+          "wert": "Von Langmoor nach Tessin Gleis 1: h1 – b. Von Tessin nach Langmoor Gleis 2: a2/2 – b"
         }
       ],
       "stellwerke": [
@@ -14537,6 +15725,10 @@
         {
           "feld": "Tastenfarben",
           "wert": "grau 3, gelb 3, grün 4, rot 5, blau 7, schwarz 8 (im Plan ist 3 doppelt belegt, grau und gelb); Drucktasten 2s (41/42, 51/52), 2ö (43/44, 53/54)"
+        },
+        {
+          "feld": "Strecken (Lageplan)",
+          "wert": "Nach Neben und nach Abzw. Tessin: Hauptbahn, Vmax 120 km/h, nicht elektrifiziert, AB 70, eingleisig. Haltepunkt Schöntal km 5,350 im Lageplan eingezeichnet."
         }
       ],
       "stellwerke": [
