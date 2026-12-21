@@ -576,3 +576,50 @@ dialog.frage h3 { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pv-bild { transition: none; } }
 @media print { .suchknopf, .abk-pop { display: none !important; } .abk { text-decoration: none; } }
+/* ---------- Vollbild Bildfahrplan/Gleisbelegung (v38) ---------- */
+.bf-vollreihe { margin: .6rem 0 .5rem; }
+.bf-vollknopf { display: inline-flex; align-items: center; gap: .5rem; }
+.bfv-buehne { flex: 1; min-height: 0; display: flex; background: #dfe3e7; }
+.bfv .bf-wrap.bfv-wrap { flex: 1; max-height: none; border: 0; border-radius: 0; touch-action: pan-x pan-y; overscroll-behavior: contain; cursor: grab; }
+.bfv .bf-wrap.bfv-zieht { cursor: grabbing; user-select: none; }
+.bfv .bfv-wrap .bf-kopfzeile, .bfv .bfv-wrap > svg { margin: 0 auto; }
+.bfv .bfv-info { margin: 0; padding: .45rem 1rem; background: #11141a; color: #fff; font-size: .9rem; min-height: 2.2rem; }
+.bfv .bfv-info.leise { color: #b9c0c8; }
+
+/* ---------- Datenblatt übersichtlich (v38) ---------- */
+.db { margin: .2rem 0 .6rem; }
+.db-kurz { display: flex; flex-wrap: wrap; gap: 1px; background: var(--linie); border: 1px solid var(--linie); border-radius: 4px; overflow: hidden; margin: 0 0 .8rem; }
+.db-kurz > div { background: #fff; padding: .55rem .75rem; flex: 1 1 9rem; }
+.db-kurz > .db-breit { flex: 2 1 18rem; }
+.db-kurz dt { font-size: .78rem; color: var(--grau); margin: 0 0 .1rem; }
+.db-kurz dd { margin: 0; font: 600 1rem/1.35 var(--din); color: var(--tinte); }
+.db-offen { border: 1px solid #d9c27a; border-left: 4px solid #c99a00; background: #fbf3d6; border-radius: 4px; padding: .6rem .85rem; margin: 0 0 .8rem; }
+.db-offen > strong { display: block; font-family: var(--din); margin-bottom: .2rem; }
+.db-sprung { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .7rem; }
+.db-sprungknopf { font: 500 .88rem var(--din); color: var(--blau); background: #fff; border: 1px solid var(--linie); border-radius: 999px; padding: .3rem .8rem; min-height: 2.25rem; cursor: pointer; }
+.db-sprungknopf:hover { border-color: var(--blau); background: var(--blau-hell); }
+.db-gruppe { border: 1px solid var(--linie); border-radius: 4px; background: #fff; margin: 0 0 .6rem; scroll-margin-top: 1rem; }
+.db-gruppe > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .55rem; padding: .6rem .85rem; font: 600 1.02rem var(--din); color: var(--tinte); min-height: 2.75rem; }
+.db-gruppe > summary::-webkit-details-marker { display: none; }
+.db-gruppe > summary::before { content: ''; width: .45rem; height: .45rem; border-right: 2px solid var(--grau); border-bottom: 2px solid var(--grau); transform: rotate(-45deg); transition: transform .15s; margin-right: .15rem; }
+.db-gruppe[open] > summary::before { transform: rotate(45deg); }
+.db-gruppe[open] > summary { border-bottom: 1px solid var(--linie); }
+.db-anzahl { font: 500 .78rem var(--text); color: var(--grau); background: var(--papier); border-radius: 999px; padding: .05rem .5rem; }
+.db-liste { margin: 0; }
+.db-zeile + .db-zeile { border-top: 1px solid #eceff2; }
+.db-zeile > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; padding: .55rem .85rem; min-height: 2.6rem; font: 600 .95rem var(--din); color: var(--tinte); }
+.db-zeile > summary::-webkit-details-marker { display: none; }
+.db-zeile > summary::before { content: ''; flex: none; width: .38rem; height: .38rem; border-right: 2px solid var(--grau); border-bottom: 2px solid var(--grau); transform: rotate(-45deg); transition: transform .15s; }
+.db-zeile[open] > summary::before { transform: rotate(45deg); }
+.db-zeile > summary:hover { background: var(--papier); }
+.db-wert { padding: 0 .85rem .65rem 1.75rem; line-height: 1.5; max-width: 70ch; }
+.db-wert > strong { font-weight: 600; }
+.db-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.db-chip { font: 500 .9rem var(--din); font-variant-numeric: tabular-nums; min-width: 1.9rem; text-align: center; padding: .1rem .45rem; border: 1px solid var(--linie); border-radius: 3px; background: var(--papier); }
+.db-punkte { margin: 0; padding-left: 1.1rem; }
+.db-punkte li + li { margin-top: .25rem; }
+.db-punkte strong { font-weight: 600; }
+.db-stand { font-size: .85rem; color: var(--grau); margin: .3rem 0 .4rem; }
+@media (max-width: 40rem) {
+}
+@media print { .db-sprung, .bf-vollreihe { display: none; } .db-gruppe { break-inside: avoid; } }

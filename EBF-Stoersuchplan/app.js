@@ -447,6 +447,52 @@ function datenblattZeilen(b) {
   return z.concat(b.stammdaten || [], b.datenblatt || []);
 }
 
+/* Datenblatt übersichtlich: gleiche Zeilen wie datenblattZeilen(), nur nach Themen sortiert und lesbarer gesetzt.
+   Kein Wert wird geändert oder weggelassen. „Noch offen“ steht als Hinweiskasten oben, der Stand der Unterlagen unten. */
+const DB_UEBERBLICK = /^(Kürzel \(Ril 100\)|Raum|Strecke|Nachbarn|Stellwerke?|Besonderheit)$/;
+const DB_THEMEN = [
+  ['pult', 'Stellwerk und Pult', /Stellwerk|hebel|Hebel|Pult|Tasten|Stelltisch|Gleisbild im/],
+  ['fahrwege', 'Fahrstraßen, Block und Strecke', /fahrstra|Durchrutsch|Streckenblock|Streckenziele|^Strecke nach|^Strecken |^Abstand vom Gefahrpunkt|^Durchfahrten|^Bahnübergang$|^Hinweis im Verschlussplan/i],
+  ['signale', 'Signale', /signal|^Zusatz|^Wartezeichen/i],
+  ['anlage', 'Gleise, Weichen und Ausstattung', /Gleis|Bahnsteig|Weiche|^Lage$|^Strecke \(|Streckenklasse|Notstrom|Übersichtsplan|Gleissperre/],
+];
+function dbWert(wert) {
+  const s = String(wert);
+  // kurze Aufzählung (Gleise, Weichen, Signale): einzelne Kästchen
+  if (/^[^,;:.]{1,9}(, [^,;:.]{1,9}){2,}$/.test(s)) return h('span', { class: 'db-chips' }, s.split(', ').map((x) => h('span', { class: 'db-chip' }, x)));
+  // mehrere Angaben: als Liste, der Teil vor dem Doppelpunkt fett
+  const saetze = (x) => (x.length > 90 ? x.split(/(?<=(?:[a-zäöüß]{4}|\d|\)))\. (?=[A-ZÄÖÜ])/).map((y, i, a) => (i < a.length - 1 ? y + '.' : y)) : [x]);
+  const teile = (s.includes('; ') ? s.split('; ') : [s]).flatMap(saetze);
+  const zeile = (x) => { const m = /^([^:]{2,32}): (.+)$/s.exec(x); return m ? [h('strong', {}, m[1] + ':'), ' ' + m[2]] : x; };
+  if (teile.length > 1) return h('ul', { class: 'db-punkte' }, teile.map((x) => h('li', {}, zeile(x))));
+  return zeile(s);
+}
+const dbOffen = new Set(); // geöffnete Themen bleiben beim Neuzeichnen offen
+function datenblattAnsicht(b) {
+  const zeilen = datenblattZeilen(b);
+  const offen = []; const stand = []; const kurz = []; const themen = DB_THEMEN.map(([k, t]) => ({ k, t, z: [] })); const rest = { k: 'weitere', t: 'Weitere Angaben', z: [] };
+  zeilen.forEach((z) => {
+    const f = String(z.feld);
+    if (/^Noch offen/.test(f)) offen.push(z);
+    else if (/^Stand der Unterlage/.test(f)) stand.push(z);
+    else if (DB_UEBERBLICK.test(f) && !(b.stammdaten || []).includes(z) && !(b.datenblatt || []).includes(z)) kurz.push(z);
+    else (themen.find((x) => DB_THEMEN.find((d) => d[0] === x.k)[2].test(f)) || rest).z.push(z);
+  });
+  const gruppen = themen.concat(rest).filter((g) => g.z.length);
+  const gid = (g) => 'db-' + b.id + '-' + g.k;
+  // Themen sind beim Öffnen der Seite zu; darin ist jede Angabe einzeln einklappbar
+  const liste = (z) => h('div', { class: 'db-liste' }, z.map((x) => h('details', { class: 'db-zeile', open: true }, h('summary', {}, x.feld), h('div', { class: 'db-wert' }, dbWert(x.wert)))));
+  return h('div', { class: 'db' },
+    kurz.length ? h('dl', { class: 'db-kurz' }, kurz.map((x) => h('div', { class: String(x.wert).length > 45 ? 'db-breit' : null }, h('dt', {}, x.feld), h('dd', {}, dbWert(x.wert))))) : null,
+    offen.map((x) => h('div', { class: 'db-offen', role: 'note' }, h('strong', {}, x.feld), h('div', {}, dbWert(x.wert)))),
+    gruppen.length > 2 ? h('nav', { class: 'db-sprung', 'aria-label': 'Themen im Datenblatt' }, gruppen.map((g) =>
+      h('button', { type: 'button', class: 'db-sprungknopf', onclick: () => { const e = document.getElementById(gid(g)); if (e) { e.open = true; e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }, g.t))) : null,
+    gruppen.map((g) => h('details', { class: 'db-gruppe', id: gid(g), open: dbOffen.has(gid(g)), ontoggle: (e) => { if (e.target === e.currentTarget) (e.target.open ? dbOffen.add(gid(g)) : dbOffen.delete(gid(g))); } },
+      h('summary', {}, g.t, h('span', { class: 'db-anzahl' }, String(g.z.length))),
+      liste(g.z))),
+    stand.length ? h('p', { class: 'db-stand' }, stand.map((x, i) => [i ? ' ' : null, h('strong', {}, x.feld + ': '), x.wert])) : null);
+}
+
 /* Bild mit Unterschrift, Antippen öffnet es groß */
 /* Alle Pläne liegen zusätzlich als Vektorgrafik (SVG) vor: beim Hineinzoomen bleibt alles scharf.
    In den Daten stehen weiter die alten .png/.jpg-Namen, die App nimmt dafür die SVG. */
@@ -545,7 +591,7 @@ function seiteUnterlagen() {
     bsts.map((b) => h('section', { class: 'abschnitt', id: 'u-' + b.id },
       h('h2', {}, b.name),
       h('h3', { style: 'margin:.8rem 0 .3rem' }, 'Datenblatt'),
-      h('div', { class: 'tab-wrap' }, h('table', { class: 'datenblatt' }, h('tbody', {}, datenblattZeilen(b).map((z) => h('tr', {}, h('th', { scope: 'row' }, z.feld), h('td', {}, z.wert)))))),
+      datenblattAnsicht(b),
       h('p', { class: 'leise klein' }, 'Weichen, Signale und Gleise kommen aus den Elementen der App. Längen und Kilometer stehen so in den Unterlagen (Streckenband, Signalübersicht, Laborkonzeption 1995, bei Hörsel auch Streckenbuch, Signaltabelle und Verschlussplan). Gemessen wurde nichts.'),
       h('h3', { style: 'margin:.8rem 0 .3rem' }, 'Gleisplan'),
       b.gleisplan
@@ -954,6 +1000,7 @@ function bildBlock(b, tabellen) {
   setTimeout(() => { grafik.wrap.scrollLeft = Math.max(0, grafik.mitteX - grafik.wrap.clientWidth / 2); }, 0);
   return h('div', { class: 'bf' }, wahl,
     grafik.leer ? h('p', { class: 'leer' }, 'Dieser Fahrplan enthält am ' + BF_TAGE_LANG[bfTag] + ' keine Züge.') : null,
+    grafik.leer ? null : vollbildKnopf(grafik.wrap, info, 'Bildfahrplan ' + b.name),
     grafik.wrap, info,
     h('p', { class: 'klein' }, h('button', { class: 'knopf', type: 'button', onclick: zeigeGesamt }, 'Gesamtstrecke ansehen')),
     bfLegende(),
@@ -1060,8 +1107,9 @@ function gleisBlock(b, tabellen) {
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fokus(x.r); } });
     el.append(g);
   }
+  const gwrap = h('div', { class: 'bf-wrap' }, h('div', { class: 'bf-kopfzeile' }, kopf), el);
   return h('div', { class: 'bf' }, wahl,
-    h('div', { class: 'bf-wrap' }, h('div', { class: 'bf-kopfzeile' }, kopf), el), info,
+    vollbildKnopf(gwrap, info, 'Gleisbelegung ' + b.name), gwrap, info,
     h('div', { class: 'bf-legende' },
       h('span', { class: 'bf-ice' }, h('i', {}), 'ICE'), h('span', { class: 'bf-nv' }, h('i', {}), 'Nahverkehr'), h('span', { class: 'bf-gz' }, h('i', {}), 'Güter, Lok- und Dienstfahrten'),
       bfTag == null ? h('span', { class: 'bf-teil' }, h('i', {}), 'nicht täglich (blasser)') : h('span', { class: 'gb-leg-k' }, h('i', {}), 'Überschneidung auf dem Gleis')),
@@ -1136,6 +1184,8 @@ function seiteGesamt() {
     fl.length ? gruppe('Zeitfenster', fl.map((f) => knopf(f.replace(/ · Mittellast/, ''), f === fenster, () => { w.fenster = f; render(); }))) : null,
     bfTagWahl(),
     grafik && grafik.fehlen.length ? h('p', { class: 'leer' }, 'In diesem Zeitfenster liegt kein Fahrplan vor für: ' + grafik.fehlen.join(', ') + '. Dort bleibt die Spalte leer.') : null,
+    grafik ? vollbildKnopf(grafik.wrap, info, 'Bildfahrplan ' + ring.name) : null,
+    grafik ? vollbildKnopf(grafik.wrap, info, 'Bildfahrplan ' + ring.name) : null,
     grafik ? grafik.wrap : leer('Für diese Quelle gibt es keinen Fahrplan.', false),
     info,
     bfLegende(),
@@ -2026,6 +2076,116 @@ function pfadText(p) {
   }).join(' › ') || 'ganzer Stand';
 }
 
+/* ---------- Vollbild für Bildfahrplan und Gleisbelegung ---------- */
+/* Die Grafik selbst wandert in die Vollbild-Ansicht (Antippen der Züge funktioniert dort weiter) und beim Schließen zurück.
+   Gezoomt wird über die echte Größe der Vektorgrafik, sie bleibt dadurch in jeder Stufe scharf. */
+function vollbildKnopf(wrap, info, titel) {
+  return h('div', { class: 'bf-vollreihe' }, h('button', { type: 'button', class: 'knopf bf-vollknopf', onclick: () => zeigeVollbild(wrap, info, titel) },
+    svg('svg', { viewBox: '0 0 24 24', width: 18, height: 18, 'aria-hidden': 'true' }, svg('path', { d: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })),
+    'Vollbild: ganzen Plan sehen und zoomen'));
+}
+function zeigeVollbild(wrap, info, titel) {
+  if (ueberlagerung) return;
+  const vorher = document.activeElement;
+  const teile = [...wrap.querySelectorAll(':scope > .bf-kopfzeile > svg, :scope > svg')].map((s) => ({ s, w: +(s.dataset.bw || (s.dataset.bw = s.getAttribute('width'))), h: +(s.dataset.bh || (s.dataset.bh = s.getAttribute('height'))) })); // Grundgröße einmal merken
+  if (!teile.length) return;
+  const W = Math.max(...teile.map((t) => t.w)); const H = teile.reduce((a, t) => a + t.h, 0);
+  const platzW = document.createComment('vollbild'); const platzI = document.createComment('vollbild-info');
+  const scrollVorher = wrap.scrollLeft;
+  wrap.replaceWith(platzW); info.replaceWith(platzI);
+  const prozent = h('span', { class: 'pv-zahl' });
+  const knopf = (text, label, fn, klasse) => h('button', { type: 'button', class: 'pv-knopf' + (klasse ? ' ' + klasse : ''), 'aria-label': label, title: label, onclick: fn }, text);
+  const buehne = h('div', { class: 'bfv-buehne' }, wrap);
+  const box = h('div', { class: 'pv bfv', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bfv-titel' },
+    h('div', { class: 'pv-leiste' },
+      h('div', { class: 'pv-kopf' }, h('h2', { class: 'pv-titel', id: 'bfv-titel' }, titel), prozent),
+      h('div', { class: 'pv-knoepfe' },
+        knopf('−', 'Verkleinern', () => zoomMitte(1 / 1.5)),
+        knopf('+', 'Vergrößern', () => zoomMitte(1.5)),
+        knopf('Ganz', 'Ganzen Plan zeigen', () => ganz(), 'pv-text'),
+        knopf('×', 'Schließen', () => schliesseUeberlagerung(), 'pv-zu'))),
+    buehne, info,
+    h('p', { class: 'pv-hilfe' }, 'Zoomen mit zwei Fingern, Strg + Mausrad oder den Knöpfen. Verschieben mit einem Finger oder mit gedrückter Maus.'));
+  info.classList.add('bfv-info');
+  wrap.classList.add('bfv-wrap');
+
+  let z = 1;
+  const passend = () => Math.min(wrap.clientWidth / W, wrap.clientHeight / H) * 0.995;
+  const zMin = () => Math.min(1, passend());
+  function setze(nz, px, py) {
+    nz = Math.min(4, Math.max(zMin(), nz));
+    const sx = (wrap.scrollLeft + px) / z; const sy = (wrap.scrollTop + py) / z;
+    z = nz;
+    for (const t of teile) { t.s.setAttribute('width', t.w * z); t.s.setAttribute('height', t.h * z); }
+    wrap.scrollLeft = sx * z - px; wrap.scrollTop = sy * z - py;
+    prozent.textContent = Math.round(z * 100) + ' %';
+  }
+  function zoomMitte(f) { setze(z * f, wrap.clientWidth / 2, wrap.clientHeight / 2); }
+  function ganz() { setze(passend(), 0, 0); wrap.scrollLeft = 0; wrap.scrollTop = 0; }
+
+  // Zwei Finger: zoomen. Ein Finger verschiebt wie gewohnt (Browser-Scrollen).
+  let pinch = null;
+  const mitteVon = (e) => { const r = wrap.getBoundingClientRect(); return { x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top }; };
+  const abst = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) || 1;
+  wrap.addEventListener('touchstart', (e) => { if (e.touches.length === 2) pinch = { d: abst(e), z }; }, { passive: true });
+  wrap.addEventListener('touchmove', (e) => {
+    if (!pinch || e.touches.length < 2) return;
+    e.preventDefault();
+    const nz = pinch.z * abst(e) / pinch.d; const m = mitteVon(e);
+    setze(nz, m.x, m.y);
+  }, { passive: false });
+  wrap.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinch = null; });
+  wrap.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return; // normales Mausrad blättert
+    e.preventDefault();
+    const r = wrap.getBoundingClientRect();
+    setze(z * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.002)), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  // Mit der Maus ziehen verschiebt; ein Klick ohne Ziehen erreicht weiter die Züge
+  let zug = null; let gezogen = false;
+  wrap.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; zug = { x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop }; gezogen = false; });
+  const zieh = (e) => {
+    if (!zug) return;
+    const dx = e.clientX - zug.x, dy = e.clientY - zug.y;
+    if (!gezogen && Math.abs(dx) + Math.abs(dy) < 5) return;
+    gezogen = true; wrap.classList.add('bfv-zieht');
+    wrap.scrollLeft = zug.l - dx; wrap.scrollTop = zug.t - dy;
+  };
+  const loslassen = () => { zug = null; wrap.classList.remove('bfv-zieht'); };
+  window.addEventListener('pointermove', zieh); window.addEventListener('pointerup', loslassen);
+  wrap.addEventListener('click', (e) => { if (gezogen) { e.stopPropagation(); e.preventDefault(); gezogen = false; } }, true);
+
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); schliesseUeberlagerung(); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomMitte(1.4); }
+    else if (e.key === '-') { e.preventDefault(); zoomMitte(1 / 1.4); }
+    else if (e.key === '0') { e.preventDefault(); ganz(); }
+    else if (e.key === 'Tab') {
+      const f = [...box.querySelectorAll('button, [tabindex="0"]')];
+      const n = f.indexOf(document.activeElement);
+      if (e.shiftKey && n <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && n === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  const beiGroesse = () => { if (z < zMin()) setze(zMin(), 0, 0); };
+  window.addEventListener('resize', beiGroesse);
+
+  const schliesse = () => {
+    window.removeEventListener('resize', beiGroesse); window.removeEventListener('pointermove', zieh); window.removeEventListener('pointerup', loslassen);
+    for (const t of teile) { t.s.setAttribute('width', t.w); t.s.setAttribute('height', t.h); }
+    wrap.classList.remove('bfv-wrap', 'bfv-zieht'); info.classList.remove('bfv-info');
+    platzW.replaceWith(wrap); platzI.replaceWith(info);
+    wrap.scrollLeft = scrollVorher;
+    box.remove(); document.documentElement.classList.remove('pv-offen');
+    if (vorher && vorher.isConnected) vorher.focus({ preventScroll: true });
+  };
+  document.body.append(box);
+  document.documentElement.classList.add('pv-offen');
+  oeffneUeberlagerung(schliesse);
+  ganz();
+  box.querySelector('.pv-zu').focus();
+}
+
 /* ---------- Plan-Betrachter: zoomen, verschieben, wischen ---------- */
 function planListeSeite() {
   const gesehen = new Set(); const liste = [];
@@ -2433,7 +2593,7 @@ const ABKUERZUNGEN = [
   ['EBF', 'Eisenbahnbetriebsfeld', '']
 ];
 const ABK_QUELLE = 'Allgemeine Erklärung, nicht aus den Unterlagen des Betriebsfelds.';
-const ABK_AUS = 'a, button, select, option, input, textarea, summary, label, h1, h2, h3, th, svg, .abk, .klappenschild, .gleisbild, .tafel-kopf, .fuss, .gs, .pv';
+const ABK_AUS = 'a, button, select, option, input, textarea, summary, label, h1, h2, h3, th, dt, svg, .db-chip, .db-sprung, .abk, .klappenschild, .gleisbild, .tafel-kopf, .fuss, .gs, .pv';
 let abkCache = null;
 function abkMuster() {
   const ril = daten.betriebsstellen.filter((b) => b.ril100).map((b) => b.ril100 + '|' + b.name).join(';');
