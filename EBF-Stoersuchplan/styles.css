@@ -497,3 +497,82 @@ dialog.frage h3 { margin-top: 0; }
 .fp-o2 .fp-wahl { margin: .3rem 0 .4rem 1.2rem; }
 .fp-aktiv { margin: .3rem 0 .6rem; font-weight: 600; color: var(--tinte); }
 @media (prefers-reduced-motion: reduce) { .fp-ordner summary::before { transition: none; } }
+/* ---------- Komfort (21.12.2026): Suche, Plan-Betrachter, Abkürzungen, Hinweis neuer Stand ---------- */
+.kopf-rechts { display: flex; align-items: center; gap: .5rem .8rem; flex-wrap: wrap; }
+.suchknopf {
+  font: 600 .95rem var(--din); color: var(--tinte); background: #fff; border: 1px solid #98a0a8; border-radius: 4px;
+  min-height: 2.75rem; padding: 0 .75rem; display: inline-flex; align-items: center; gap: .45rem; cursor: pointer;
+}
+.suchknopf:hover { border-color: var(--tinte); background: var(--blau-hell); }
+.suchknopf kbd { font: 500 .75rem var(--text); color: var(--grau); border: 1px solid var(--linie); border-radius: 3px; padding: 0 .3rem; }
+.leiste-neu { background: var(--blau-hell); border-bottom: 1px solid #b7cdea; }
+
+/* Suche */
+.gs-offen, .gs-offen body, .pv-offen, .pv-offen body { overflow: hidden; }
+.gs { position: fixed; inset: 0; z-index: 55; background: rgba(20, 24, 30, .55); display: flex; justify-content: center; align-items: flex-start; padding: 6vh 1rem 1rem; }
+.gs-fenster { width: 100%; max-width: 40rem; max-height: 86vh; display: flex; flex-direction: column; background: var(--papier); border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); overflow: hidden; }
+.gs-kopf { display: flex; gap: .5rem; align-items: center; padding: .5rem .5rem .5rem .8rem; background: #fff; border-bottom: 2px solid var(--db-rot); }
+.gs-lupe { color: var(--grau); display: flex; }
+.gs-feld { flex: 1; min-width: 0; font: 500 1.1rem var(--text); border: 0; padding: .55rem .2rem; background: transparent; color: var(--tinte); }
+.gs-feld:focus { outline: none; }
+.gs-status { margin: 0; padding: .55rem .9rem .2rem; font-size: .85rem; color: var(--grau); }
+.gs-liste { overflow-y: auto; padding: 0 .6rem .9rem; overscroll-behavior: contain; }
+.gs-gruppe { font: 600 .85rem var(--din); color: var(--blau); margin: .8rem .2rem .3rem; }
+.gs-treffer {
+  display: block; width: 100%; text-align: left; font: inherit; color: var(--tinte); background: #fff;
+  border: 1px solid var(--linie); border-left: 4px solid transparent; padding: .5rem .75rem; min-height: 2.75rem; cursor: pointer;
+}
+.gs-treffer + .gs-treffer, .gs-erkl + .gs-erkl { margin-top: -1px; }
+.gs-treffer strong { display: block; font: 600 1rem var(--din); }
+.gs-treffer span { display: block; font-size: .85rem; color: var(--grau); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-treffer[aria-selected="true"] { border-left-color: var(--db-rot); background: var(--blau-hell); }
+.gs-erkl { background: #fff; border: 1px solid var(--linie); padding: .55rem .75rem; font-size: .92rem; }
+.gs-erkl strong { font-family: var(--din); }
+
+/* Plan-Betrachter */
+.pv { position: fixed; inset: 0; z-index: 60; background: #1b1f26; color: #fff; display: flex; flex-direction: column; }
+.pv-leiste { display: flex; align-items: center; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; padding: .4rem .5rem .4rem 1rem; background: #11141a; }
+.pv-kopf { display: flex; align-items: baseline; gap: .7rem; min-width: 0; flex: 1 1 12rem; }
+.pv-titel { font: 600 1.05rem var(--din); color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-zahl { font-size: .85rem; color: #b9c0c8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pv-knoepfe { display: flex; gap: .35rem; }
+.pv-knopf {
+  font: 600 1.3rem/1 var(--din); color: #fff; background: #2a303a; border: 1px solid #4a525e; border-radius: 4px;
+  min-width: 2.75rem; min-height: 2.75rem; padding: 0 .6rem; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; text-decoration: none;
+}
+.pv-knopf:hover { background: #3a414d; border-color: #8c929c; }
+.pv-text { font-size: .92rem; font-weight: 500; }
+.pv-zu { background: var(--db-rot); border-color: var(--db-rot); }
+.pv-zu:hover { background: var(--db-rot-tief); border-color: var(--db-rot-tief); }
+.pv-buehne { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; background: #dfe3e7; }
+.pv-buehne:active { cursor: grabbing; }
+.pv-bild { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; background: #fff; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: opacity .15s; }
+.pv-laedt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: .6rem .9rem; background: #fff; color: var(--tinte); border-radius: 4px; max-width: 80%; text-align: center; }
+.pv-laedt[hidden] { display: none; }
+.pv-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 1.9rem; min-height: 3.5rem; background: rgba(17, 20, 26, .78); }
+.pv-nav-l { left: .5rem; }
+.pv-nav-r { right: .5rem; }
+.pv-hilfe { margin: 0; padding: .35rem 1rem .55rem; font-size: .8rem; color: #b9c0c8; background: #11141a; }
+.pv :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Abkürzungen */
+.abk {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help;
+  text-decoration: underline dotted; text-decoration-color: var(--grau); text-decoration-thickness: 1px; text-underline-offset: .22em;
+}
+.abk:hover, .abk[aria-expanded="true"] { color: var(--blau); text-decoration-color: var(--blau); }
+.abk-pop { position: absolute; z-index: 40; background: var(--tinte); color: #fff; padding: .7rem .85rem; border-radius: 4px; font-size: .9rem; line-height: 1.45; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+.abk-pop strong { display: block; font-family: var(--din); margin-bottom: .15rem; }
+.abk-pop span { display: block; }
+.abk-quelle { margin-top: .4rem; font-size: .78rem; color: #c3c8cf; }
+
+@media (max-width: 40rem) {
+  .gs { padding: 0; }
+  .gs-fenster { max-height: none; height: 100%; max-width: none; border-radius: 0; }
+  .suchknopf kbd { display: none; }
+  .pv-leiste { padding-left: .7rem; }
+  .pv-hilfe { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pv-bild { transition: none; } }
+@media print { .suchknopf, .abk-pop { display: none !important; } .abk { text-decoration: none; } }

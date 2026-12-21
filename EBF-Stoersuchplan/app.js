@@ -141,18 +141,58 @@ function leseUrl() {
   const r = p.get('reiter');
   zustand.reiter = reiterListe().some((x) => x.id === r) ? r : 'raum';
   zustand.bst = p.get('bst');
+  zustand.typ = p.get('art') || '';
+  zustand.element = p.get('el') || '';
+  zustand.stoerung = p.get('fall') || '';
   zustand.seite = ['bildfahrplan', 'betriebsfeld'].includes(p.get('seite')) ? p.get('seite') : null;
   if (p.has('lehrer')) { if (sitzung) zustand.reiter = 'bearbeiten'; else zustand.seite = 'anmeldung'; }
 }
+/* Jeder Wechsel von Raum, Reiter, Unterseite oder Störsuch-Schritt bekommt einen eigenen Eintrag im Verlauf.
+   So führt die Zurück-Taste des Handys zum vorigen Stand statt aus der App heraus. */
+let urlErsetzen = true; // beim Start und nach einem Rücksprung wird der Eintrag ersetzt statt neu angelegt
 function schreibeUrl() {
   const p = new URLSearchParams();
   if (zustand.seite === 'anmeldung') p.set('lehrer', '1');
   else if (zustand.seite) p.set('seite', zustand.seite);
   if (zustand.raum) p.set('raum', zustand.raum);
   if (zustand.reiter !== 'raum') p.set('reiter', zustand.reiter);
-  if (zustand.reiter === 'stoersuche' && zustand.bst) p.set('bst', zustand.bst);
-  const q = p.toString();
-  history.replaceState(null, '', q ? '?' + q : location.pathname);
+  if (zustand.reiter === 'stoersuche' && !zustand.seite) {
+    if (zustand.bst) p.set('bst', zustand.bst);
+    if (zustand.typ) p.set('art', zustand.typ);
+    if (zustand.element) p.set('el', zustand.element);
+    if (zustand.stoerung) p.set('fall', zustand.stoerung);
+  }
+  const q = p.toString() ? '?' + p.toString() : '';
+  const ersetzen = urlErsetzen;
+  urlErsetzen = false;
+  if (q === location.search) return;
+  if (ersetzen) { history.replaceState(history.state, '', q || location.pathname); return; }
+  history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), '');
+  history.pushState({}, '', q || location.pathname);
+}
+window.addEventListener('popstate', (e) => {
+  if (ueberlagerung) { const u = ueberlagerung; ueberlagerung = null; u.schliesse(); if (u.danach) u.danach(); return; }
+  if (!daten || location.search === letzteSuche) return; // nur der Sprung zu einem Anker auf derselben Seite
+  urlErsetzen = true;
+  leseUrl();
+  if (zustand.raum && raumById(zustand.raum) && !zustand.bst) zustand.bst = raumById(zustand.raum).betriebsstellen[0];
+  render();
+  window.scrollTo(0, (e.state && e.state.y) || 0);
+});
+let letzteSuche = null;
+
+/* Überlagerungen (Plan-Betrachter, Suche) haben einen eigenen Verlaufseintrag: die Zurück-Taste schließt sie. */
+let ueberlagerung = null; // { schliesse, danach }
+function oeffneUeberlagerung(schliesse) {
+  ueberlagerung = { schliesse, danach: null };
+  history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), '');
+  history.pushState({ ov: 1 }, '', location.href);
+}
+/* Schließt die Überlagerung über die Zurück-Funktion. danach() läuft erst, wenn der Verlauf wieder stimmt. */
+function schliesseUeberlagerung(danach) {
+  if (!ueberlagerung) { if (danach) danach(); return; }
+  ueberlagerung.danach = danach || null;
+  history.back();
 }
 
 /* ---------- Laden ---------- */
@@ -185,8 +225,10 @@ async function start() {
   ergaenze(daten, basis);
   betriebsart = ladeBetriebsart();
   if (zustand.raum && raumById(zustand.raum) && !zustand.bst) zustand.bst = raumById(zustand.raum).betriebsstellen[0];
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   baueKopf();
   render();
+  starteKomfort();
   window.addEventListener('online', renderHinweise);
   window.addEventListener('offline', renderHinweise);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -233,13 +275,20 @@ function renderHinweise() {
       h('button', { class: 'knopf knopf-haupt', type: 'button', 'data-speichern': true, onclick: speichern }, 'Speichern')
     )));
   }
+  if (sitzung && neuerStand && dbStand && neuerStand.version > dbStand.version) {
+    const wer = 'Version ' + neuerStand.version + (neuerStand.geaendert_von ? ' von ' + neuerStand.geaendert_von : '') + ', ' + datumDe(neuerStand.geaendert);
+    box.append(h('div', { class: 'leiste-neu' }, h('div', { class: 'leiste' }, entwurf
+      ? h('span', {}, h('strong', {}, 'Inzwischen neuer Stand gespeichert'), ' (' + wer + '). Beim Speichern werden deine Änderungen darauf übertragen, nichts geht verloren.')
+      : [h('span', {}, h('strong', {}, 'Neuer Stand verfügbar'), ' (' + wer + ').'),
+        h('button', { class: 'knopf', type: 'button', onclick: () => pruefeNeuenStand(true, true) }, 'Neu laden')])));
+  }
   if (!navigator.onLine) {
     box.append(h('div', { class: 'leiste-offline' }, h('div', { class: 'leiste' }, 'Offline: Du siehst den zuletzt geladenen Stand.')));
   }
 }
 
 function render() {
-  schreibeUrl();
+  schliesseAbk();
   for (const r of reiterListe()) { const b = $('#tab-' + r.id); if (!b) continue; if (zustand.seite === 'betriebsfeld' ? r.id === 'raum' : !zustand.seite && r.id === zustand.reiter) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   const kontoTab = $('#tab-anmeldung');
   if (kontoTab) { if (zustand.seite === 'anmeldung') kontoTab.setAttribute('aria-current', 'page'); else kontoTab.removeAttribute('aria-current'); }
@@ -248,6 +297,10 @@ function render() {
   const ziel = $('#inhalt');
   const inhalt = zustand.seite === 'anmeldung' ? seiteAnmeldung() : zustand.seite === 'bildfahrplan' ? seiteGesamt() : zustand.seite === 'betriebsfeld' ? seiteBetriebsfeld() : { raum: seiteRaum, unterlagen: seiteUnterlagen, stoersuche: seiteStoersuche, bearbeiten: seiteBearbeiten }[zustand.reiter]();
   ziel.replaceChildren(inhalt);
+  schreibeUrl(); // erst jetzt: die Störsuche ergänzt beim Aufbau eindeutige Schritte selbst
+  letzteSuche = location.search;
+  markiereAbk(ziel);
+  pruefeWach();
   $('#fuss').replaceChildren(...[
     h('span', {}, 'Datenstand ' + (daten.meta.stand || 'unbekannt') + (dbStand ? ', Version ' + dbStand.version : '') + (sitzung && entwurf ? ' (mit nicht gespeicherten Änderungen)' : '')),
     sitzung ? h('span', {}, 'Angemeldet: ' + sitzung.name + (istAdmin() ? ' (Admin)' : '')) : null,
@@ -406,11 +459,16 @@ const PLAN_SVG = ['adorf', 'bk-gruen', 'bk-heide', 'carolafels', 'hoersel', 'lan
   'neben-bedienung', 'neben-leuchtschaltbild-pultplan', 'neben-leuchtschaltbild', 'neben-pultplan', 'neben-stellpult', 'neben-tabellen',
   'schoenhausen-verschlussplan-b1', 'schoenhausen-verschlussplan-w2',
   'tessin-pultplan', 'tessin-signaltabelle', 'tessin-stellpult', 'uebersichtsplan-2025'];
-function bildFigur(src, alt, text) {
+const planQuelle = (src) => {
   const m = /^plaene\/([a-z0-9-]+)\.(png|jpg)$/.exec(src || '');
-  if (m && PLAN_SVG.includes(m[1])) src = 'plaene/' + m[1] + '.svg';
+  return m && PLAN_SVG.includes(m[1]) ? 'plaene/' + m[1] + '.svg' : src;
+};
+function bildFigur(src, alt, text) {
+  src = planQuelle(src);
   return h('figure', { class: 'gleisplan', style: 'margin:0' },
-    h('a', { href: src, target: '_blank', rel: 'noopener' }, h('img', { src, alt, loading: 'lazy' })),
+    h('a', { href: src, target: '_blank', rel: 'noopener', 'data-plan': alt,
+      onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); zeigePlan(src); } },
+      h('img', { src, alt, loading: 'lazy' })),
     h('figcaption', { class: 'leise klein' }, text || 'Antippen zum Vergrößern.'));
 }
 function gleisplanBlock(b, aufgeklappt) {
@@ -484,7 +542,7 @@ function seiteUnterlagen() {
   return h('div', {},
     h('h1', { style: 'margin-bottom:.4rem' }, raum ? 'Unterlagen ' + raum.name : 'Unterlagen aller Betriebsstellen'),
     raum ? null : h('p', { class: 'leise' }, 'Wähle oben deinen Raum, um nur die Unterlagen dort zu sehen.'),
-    bsts.map((b) => h('section', { class: 'abschnitt' },
+    bsts.map((b) => h('section', { class: 'abschnitt', id: 'u-' + b.id },
       h('h2', {}, b.name),
       h('h3', { style: 'margin:.8rem 0 .3rem' }, 'Datenblatt'),
       h('div', { class: 'tab-wrap' }, h('table', { class: 'datenblatt' }, h('tbody', {}, datenblattZeilen(b).map((z) => h('tr', {}, h('th', { scope: 'row' }, z.feld), h('td', {}, z.wert)))))),
@@ -1147,6 +1205,7 @@ function seiteStoersuche() {
 
   return h('div', {},
     h('h1', { style: 'margin-bottom:.8rem' }, 'Störung eingrenzen'),
+    'wakeLock' in navigator ? h('p', { class: 'leise klein', style: 'margin:-.5rem 0 .8rem' }, 'Der Bildschirm bleibt an, solange die Störsuche offen ist.') : null,
     schalter,
     suche,
     h('p', { class: 'leise klein', style: 'margin:.2rem 0 .8rem' }, 'Oder Schritt für Schritt auswählen:'),
@@ -1266,7 +1325,11 @@ function befund(s, bst) {
 /* ---------- Reiter 4: Bearbeiten ---------- */
 let speicherTimer = null;
 function aenderung(sofort) {
-  entwurf = { gespeichert: new Date().toISOString(), daten };
+  /* grund: der gespeicherte Stand, auf dem der Entwurf beruht. Damit lassen sich die eigenen Änderungen
+     später mit einem inzwischen neueren Stand zusammenführen, statt ihn zu überschreiben. */
+  entwurf = { gespeichert: new Date().toISOString(), daten,
+    grundVersion: entwurf ? entwurf.grundVersion : (dbStand ? dbStand.version : null),
+    grund: entwurf ? entwurf.grund : klon(basis) };
   clearTimeout(speicherTimer);
   const sichern = () => {
     try { localStorage.setItem(ENTWURF_KEY, JSON.stringify(entwurf)); } catch { /* ohne lokale Kopie weiterarbeiten, Speichern in die Datenbank geht trotzdem */ }
@@ -1283,19 +1346,38 @@ async function speichern() {
   const knopfText = (t) => document.querySelectorAll('[data-speichern]').forEach((b) => { b.textContent = t; b.disabled = t !== 'Speichern'; });
   knopfText('Speichert …');
   try {
-    const aus = klon(daten);
-    aus.meta.stand = heute();
-    const sende = (version) => dbFetch('/rest/v1/inhalt?id=eq.1' + (version ? '&version=eq.' + version : ''),
-      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ daten: aus }) }, true);
+    const sende = (version) => {
+      const aus = klon(daten);
+      aus.meta.stand = heute();
+      return dbFetch('/rest/v1/inhalt?id=eq.1' + (version ? '&version=eq.' + version : ''),
+        { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ daten: aus }) }, true);
+    };
     let z = await sende(dbStand ? dbStand.version : null);
     if (!z.length) {
-      const aktuell = await dbFetch('/rest/v1/inhalt?id=eq.1&select=version,geaendert,geaendert_von', null, false);
+      /* Inzwischen hat jemand anderes gespeichert. Die eigenen Änderungen werden auf dessen Stand übertragen. */
+      const aktuell = await dbFetch('/rest/v1/inhalt?id=eq.1&select=daten,version,geaendert,geaendert_von', null, false);
       const a = aktuell && aktuell[0];
       if (!a) throw new Error('Der Stand in der Datenbank wurde nicht gefunden.');
-      if (!confirm('Seit du geladen hast, wurde schon gespeichert (Version ' + a.version + ' von ' + (a.geaendert_von || 'unbekannt') + ', ' + datumDe(a.geaendert) + '). Mit deinem Stand überschreiben? Die andere Version bleibt im Verlauf und lässt sich wiederherstellen.')) { knopfText('Speichern'); speichernLaeuft = false; return; }
+      const wer = 'Version ' + a.version + ' von ' + (a.geaendert_von || 'unbekannt') + ', ' + datumDe(a.geaendert);
+      if (entwurf && entwurf.grund) {
+        const grund = klon(entwurf.grund); ergaenze(grund, entwurf.grund);
+        const ihr = klon(a.daten); ergaenze(ihr, a.daten);
+        const konflikte = [];
+        const neu = zusammenfuehren(grund, daten, ihr, [], konflikte);
+        const stellen = konflikte.length
+          ? '\n\nAn ' + (konflikte.length === 1 ? 'einer Stelle haben' : konflikte.length + ' Stellen haben') + ' ihr beide geändert. Dort gilt dein Wert:\n– '
+            + konflikte.slice(0, 6).map(pfadText).join('\n– ') + (konflikte.length > 6 ? '\n– und ' + (konflikte.length - 6) + ' weitere' : '')
+          : '';
+        if (!confirm('Seit du geladen hast, hat jemand anderes gespeichert (' + wer + ').\n\nDeine Änderungen werden auf diesen Stand übertragen. Was die anderen geändert haben, bleibt erhalten.' + stellen + '\n\nZusammenführen und speichern?')) { knopfText('Speichern'); speichernLaeuft = false; return; }
+        daten = klon(neu);
+        /* Ab jetzt beruht der Entwurf auf dem neueren Stand. Schlägt das Speichern gleich fehl, ist nichts verloren. */
+        entwurf = Object.assign({}, entwurf, { daten, grund: a.daten, grundVersion: a.version });
+        try { localStorage.setItem(ENTWURF_KEY, JSON.stringify(entwurf)); } catch { /* egal */ }
+      } else if (!confirm('Seit du geladen hast, wurde schon gespeichert (' + wer + '). Mit deinem Stand überschreiben? Die andere Version bleibt im Verlauf und lässt sich wiederherstellen.')) { knopfText('Speichern'); speichernLaeuft = false; return; }
       z = await sende(a.version);
       if (!z.length) throw new Error('Gleichzeitig hat jemand anderes gespeichert. Bitte noch einmal versuchen.');
     }
+    neuerStand = null;
     const neu = z[0];
     basis = klon(neu.daten); dbStand = { version: neu.version, geaendert: neu.geaendert, von: neu.geaendert_von }; dbLeer = false;
     try { localStorage.setItem(DBCACHE_KEY, JSON.stringify({ daten: basis, stand: dbStand })); localStorage.removeItem(ENTWURF_KEY); } catch { /* egal */ }
@@ -1806,6 +1888,624 @@ function verwerfe() {
   localStorage.removeItem(ENTWURF_KEY);
   entwurf = null; daten = klon(basis);
   baueKopf(); render();
+}
+
+/* =====================================================================
+   Komfort (21.12.2026): Plan-Betrachter, Suche, Abkürzungen, Bildschirm an,
+   Zusammenführen beim Speichern, Hinweis auf neueren Stand
+   ===================================================================== */
+function starteKomfort() {
+  document.addEventListener('visibilitychange', () => {
+    pruefeWach();
+    if (document.visibilityState === 'visible') pruefeNeuenStand(false, !feldAktiv());
+  });
+  setInterval(() => { if (sitzung && document.visibilityState === 'visible') pruefeNeuenStand(true, false); }, 120000);
+  window.addEventListener('beforeunload', (e) => { if (sitzung && entwurf) { e.preventDefault(); e.returnValue = ''; } });
+  const knopf = $('#suchknopf');
+  if (knopf) knopf.addEventListener('click', oeffneSuche);
+  document.addEventListener('keydown', (e) => {
+    if (ueberlagerung) return;
+    if (e.key === 'Escape' && abkPop) { const k = abkPop.knopf; schliesseAbk(); k.focus(); return; }
+    const t = e.target;
+    const tippt = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if ((e.key === '/' && !tippt && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); oeffneSuche(); }
+  });
+  document.addEventListener('click', (e) => {
+    const k = e.target.closest ? e.target.closest('.abk') : null;
+    if (k) { e.preventDefault(); if (abkPop && abkPop.knopf === k) schliesseAbk(); else zeigeAbk(k); }
+    else if (abkPop && !e.target.closest('.abk-pop')) schliesseAbk();
+  });
+  window.addEventListener('resize', schliesseAbk);
+}
+const feldAktiv = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+
+/* ---------- Bildschirm bleibt an, solange die Störsuche offen ist ---------- */
+let wachSperre = null; let wachAnfrage = false;
+async function pruefeWach() {
+  if (!('wakeLock' in navigator)) return;
+  const soll = !!daten && !zustand.seite && zustand.reiter === 'stoersuche' && document.visibilityState === 'visible';
+  if (soll && !wachSperre && !wachAnfrage) {
+    wachAnfrage = true;
+    try {
+      wachSperre = await navigator.wakeLock.request('screen');
+      wachSperre.addEventListener('release', () => { wachSperre = null; });
+    } catch { wachSperre = null; }
+    wachAnfrage = false;
+    if (wachSperre && !(zustand.reiter === 'stoersuche' && !zustand.seite)) pruefeWach();
+  } else if (!soll && wachSperre) {
+    const w = wachSperre; wachSperre = null;
+    w.release().catch(() => {});
+  }
+}
+
+/* ---------- Neuerer Stand in der Datenbank ---------- */
+let neuerStand = null; let letztePruefung = 0;
+/* Schüler bekommen beim Zurückkehren in die App still den neuen Stand. Lehrer mit offenen Änderungen
+   sehen nur einen Hinweis: ihre Änderungen werden beim Speichern auf den neuen Stand übertragen. */
+async function pruefeNeuenStand(ohneWarten, neuLaden) {
+  if (!daten || !dbStand || !navigator.onLine) return;
+  if (!ohneWarten && Date.now() - letztePruefung < 60000) return;
+  letztePruefung = Date.now();
+  let a = null;
+  try { a = ((await dbFetch('/rest/v1/inhalt?id=eq.1&select=version,geaendert,geaendert_von', null, false)) || [])[0]; } catch { return; }
+  if (!a || a.version <= dbStand.version) { if (neuerStand) { neuerStand = null; renderHinweise(); } return; }
+  if ((sitzung && entwurf) || !neuLaden || ueberlagerung || speichernLaeuft) { neuerStand = a; renderHinweise(); return; }
+  let q = null;
+  try { q = await ladeDb(); } catch { return; }
+  if (!q || (sitzung && entwurf)) return;
+  if (datei) ergaenze(q.daten, datei);
+  uebernimmDb(q);
+  neuerStand = null;
+  const y = window.scrollY;
+  baueKopf(); urlErsetzen = true; render();
+  window.scrollTo(0, y);
+  toast('Neuer Stand geladen (Version ' + q.stand.version + ').');
+}
+
+/* ---------- Zusammenführen: eigene Änderungen auf einen neueren Stand übertragen ---------- */
+const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const istObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+/* Listen, deren Einträge einen eindeutigen Schlüssel haben, werden Eintrag für Eintrag zusammengeführt */
+function listenSchluessel(...listen) {
+  for (const k of ['id', 'nr', 'feld']) {
+    if (listen.every((l) => { const s = new Set(); return l.every((x) => istObjekt(x) && (typeof x[k] === 'string' || typeof x[k] === 'number') && !s.has(x[k]) && s.add(x[k])); })) return k;
+  }
+  return null;
+}
+/* grund: Stand, auf dem die eigenen Änderungen beruhen. mein: eigener Stand. ihr: neuerer Stand in der Datenbank.
+   Was nur eine Seite geändert hat, wird übernommen. Haben beide dieselbe Stelle geändert, gilt der eigene Wert
+   und die Stelle landet in konflikte. */
+function zusammenfuehren(grund, mein, ihr, pfad, konflikte) {
+  if (gleich(mein, grund)) return ihr;
+  if (gleich(ihr, grund) || gleich(mein, ihr)) return mein;
+  if (istObjekt(grund) && istObjekt(mein) && istObjekt(ihr)) {
+    const aus = {};
+    for (const k of new Set([...Object.keys(ihr), ...Object.keys(mein)])) {
+      const w = zusammenfuehren(grund[k], mein[k], ihr[k], pfad.concat(k), konflikte);
+      if (w !== undefined) aus[k] = w;
+    }
+    return aus;
+  }
+  if (Array.isArray(grund) && Array.isArray(mein) && Array.isArray(ihr)) {
+    const k = listenSchluessel(grund, mein, ihr);
+    if (k) {
+      const g = new Map(grund.map((x) => [x[k], x])); const m = new Map(mein.map((x) => [x[k], x])); const i = new Map(ihr.map((x) => [x[k], x]));
+      const aus = [];
+      for (const x of ihr) {
+        const s = x[k];
+        if (!m.has(s) && g.has(s)) { // ich habe gelöscht
+          if (!gleich(x, g.get(s))) { konflikte.push(pfad.concat(s)); aus.push(x); }
+          continue;
+        }
+        aus.push(m.has(s) ? zusammenfuehren(g.get(s), m.get(s), x, pfad.concat(s), konflikte) : x);
+      }
+      mein.forEach((x, n) => {
+        const s = x[k];
+        if (i.has(s)) return;
+        if (g.has(s)) { // die anderen haben gelöscht
+          if (gleich(x, g.get(s))) return;
+          konflikte.push(pfad.concat(s));
+        }
+        let pos = 0; // hinter dem Eintrag einfügen, der in meiner Liste davor steht
+        for (let j = n - 1; j >= 0; j--) { const p = aus.findIndex((y) => y[k] === mein[j][k]); if (p >= 0) { pos = p + 1; break; } }
+        aus.splice(pos, 0, x);
+      });
+      return aus;
+    }
+  }
+  konflikte.push(pfad);
+  return mein;
+}
+const PFAD_NAMEN = { betriebsstellen: 'Betriebsstellen', elemente: 'Elemente', vorlagen: 'Fehlerbilder', stoerungen: 'Störungen', fahrplaene: 'Fahrpläne', klappen: 'Klappen', raeume: 'Räume', anlage: 'Betriebsfeld', stammdaten: 'Datenblatt', datenblatt: 'Datenblatt', meta: 'Allgemeines', wert: 'Wert' };
+function pfadText(p) {
+  return p.map((t) => {
+    const b = bstById(t); if (b) return b.name;
+    const el = elementById(t); if (el) return el.name;
+    const s = stoerungById(t); if (s) return s.fehlerbild || t;
+    return PFAD_NAMEN[t] || String(t);
+  }).join(' › ') || 'ganzer Stand';
+}
+
+/* ---------- Plan-Betrachter: zoomen, verschieben, wischen ---------- */
+function planListeSeite() {
+  const gesehen = new Set(); const liste = [];
+  for (const a of document.querySelectorAll('#inhalt a[data-plan]')) {
+    const src = a.getAttribute('href');
+    if (gesehen.has(src)) continue;
+    gesehen.add(src); liste.push({ src, titel: a.dataset.plan });
+  }
+  return liste;
+}
+function planeVon(b) {
+  const liste = [];
+  if (b.gleisplan) liste.push({ src: planQuelle(b.gleisplan), titel: 'Gleisplan ' + b.name });
+  for (const x of b.unterlagen || []) if (x.bild) liste.push({ src: planQuelle(x.bild), titel: x.titel + ', ' + b.name });
+  return liste;
+}
+function zeigePlan(src, liste) {
+  if (ueberlagerung) return;
+  liste = liste && liste.length ? liste : planListeSeite();
+  let i = liste.findIndex((p) => p.src === src);
+  if (i < 0) { liste = [{ src, titel: '' }]; i = 0; }
+  const mehrere = liste.length > 1;
+  const vorher = document.activeElement;
+  const bild = h('img', { class: 'pv-bild', alt: '', draggable: 'false' });
+  const buehne = h('div', { class: 'pv-buehne' }, bild);
+  const titel = h('h2', { class: 'pv-titel', id: 'pv-titel' });
+  const zahl = h('span', { class: 'pv-zahl' });
+  const laedt = h('p', { class: 'pv-laedt', role: 'status' });
+  const knopf = (text, label, fn, klasse) => h('button', { type: 'button', class: 'pv-knopf' + (klasse ? ' ' + klasse : ''), 'aria-label': label, title: label, onclick: fn }, text);
+  const original = h('a', { class: 'pv-knopf pv-text', target: '_blank', rel: 'noopener', title: 'Plan als Datei in neuem Fenster öffnen' }, 'Original');
+  const schliessK = knopf('×', 'Schließen', () => schliesseUeberlagerung(), 'pv-zu');
+  const box = h('div', { class: 'pv', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pv-titel' },
+    h('div', { class: 'pv-leiste' },
+      h('div', { class: 'pv-kopf' }, titel, mehrere ? zahl : null),
+      h('div', { class: 'pv-knoepfe' },
+        knopf('−', 'Verkleinern', () => zoomMitte(1 / 1.6)),
+        knopf('+', 'Vergrößern', () => zoomMitte(1.6)),
+        knopf('Ganz', 'Ganzen Plan zeigen', () => einpassen(), 'pv-text'),
+        original, schliessK)),
+    buehne, laedt,
+    mehrere ? [knopf('‹', 'Voriger Plan', () => wechsle(-1), 'pv-nav pv-nav-l'), knopf('›', 'Nächster Plan', () => wechsle(1), 'pv-nav pv-nav-r')] : null,
+    h('p', { class: 'pv-hilfe' }, 'Zoomen mit zwei Fingern, Mausrad oder doppeltem Tippen.' + (mehrere ? ' Wischen oder Pfeiltasten wechseln den Plan.' : '')));
+
+  /* z: Zoom relativ zur eingepassten Größe. Während der Geste wird nur per transform skaliert (flüssig),
+     danach bekommt das Bild die echte Größe, damit die Vektorgrafik scharf neu gezeichnet wird. */
+  let nw = 1, nh = 1, fit = 1, z = 1, x = 0, y = 0, cw = 1, festT = null, bereit = false, wisch = 0;
+  const zMax = () => Math.max(4, 12000 / (nw * fit));
+  const flaeche = () => buehne.getBoundingClientRect();
+  function zeichne() {
+    const b = flaeche(); const w = nw * fit * z, hh = nh * fit * z;
+    x = w <= b.width ? (b.width - w) / 2 : Math.min(0, Math.max(b.width - w, x));
+    y = hh <= b.height ? (b.height - hh) / 2 : Math.min(0, Math.max(b.height - hh, y));
+    bild.style.transform = 'translate(' + (x + wisch) + 'px,' + y + 'px) scale(' + (w / cw) + ')';
+    clearTimeout(festT); festT = setTimeout(fest, 160);
+  }
+  function fest() {
+    const w = nw * fit * z, hh = nh * fit * z;
+    const dpr = window.devicePixelRatio || 1;
+    const s = Math.min(1, Math.sqrt(16e6 / (w * hh * dpr * dpr))); // Speicher im Handy schonen
+    cw = w * s;
+    bild.style.width = cw + 'px'; bild.style.height = hh * s + 'px';
+    bild.style.transform = 'translate(' + (x + wisch) + 'px,' + y + 'px) scale(' + (w / cw) + ')';
+  }
+  function einpassen() {
+    if (!bereit) return;
+    const b = flaeche(); fit = Math.min(b.width / nw, b.height / nh); z = 1; cw = nw * fit;
+    zeichne(); fest();
+  }
+  function zoomBei(nz, px, py) {
+    nz = Math.min(zMax(), Math.max(1, nz));
+    x = px - (px - x) * nz / z; y = py - (py - y) * nz / z; z = nz;
+    zeichne();
+  }
+  function zoomMitte(f) { const b = flaeche(); zoomBei(z * f, b.width / 2, b.height / 2); }
+  function laden(n) {
+    i = (n + liste.length) % liste.length;
+    const p = liste[i];
+    titel.textContent = p.titel || 'Plan'; zahl.textContent = (i + 1) + ' / ' + liste.length; original.href = p.src;
+    if (bild.getAttribute('src') === p.src) return;
+    bereit = false; wisch = 0; bild.style.opacity = '0'; laedt.textContent = 'Plan wird geladen …'; laedt.hidden = false;
+    bild.onload = () => {
+      nw = bild.naturalWidth || 1000; nh = bild.naturalHeight || 700; bereit = true; laedt.hidden = true;
+      einpassen();
+      /* Lange, flache Pläne (Lagepläne) wären im Hochformat winzig: dann vergrößert am linken Ende beginnen */
+      const b = flaeche();
+      if (nh * fit < 0.35 * b.height) { z = Math.min(4, 0.6 * b.height / (nh * fit)); x = 0; zeichne(); fest(); }
+      bild.style.opacity = '1';
+    };
+    bild.onerror = () => { laedt.textContent = 'Der Plan konnte nicht geladen werden. Ohne Netz sind nur Pläne da, die schon einmal geöffnet wurden.'; };
+    bild.setAttribute('src', p.src);
+  }
+  function wechsle(r) { if (mehrere) laden(i + r); }
+
+  const zeiger = new Map(); let start = null; let tipp = { t: 0, x: 0, y: 0 };
+  const abstand = (p) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+  function beginne() {
+    const p = [...zeiger.values()]; const b = flaeche();
+    if (p.length === 1) start = { art: 'zieh', sx: p[0].x, sy: p[0].y, x, y, t: Date.now(), weit: false };
+    else if (p.length >= 2) start = { art: 'zwei', d: abstand(p) || 1, mx: (p[0].x + p[1].x) / 2 - b.left, my: (p[0].y + p[1].y) / 2 - b.top, z, x, y };
+  }
+  buehne.addEventListener('pointerdown', (e) => {
+    if (!bereit) return;
+    try { buehne.setPointerCapture(e.pointerId); } catch { /* egal */ }
+    zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (zeiger.size > 1) wisch = 0;
+    beginne();
+  });
+  buehne.addEventListener('pointermove', (e) => {
+    if (!zeiger.has(e.pointerId) || !start) return;
+    zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = [...zeiger.values()];
+    if (start.art === 'zwei' && p.length >= 2) {
+      const b = flaeche();
+      const nz = Math.min(zMax(), Math.max(1, start.z * abstand(p) / start.d));
+      const mx = (p[0].x + p[1].x) / 2 - b.left, my = (p[0].y + p[1].y) / 2 - b.top;
+      x = mx - (start.mx - start.x) * nz / start.z; y = my - (start.my - start.y) * nz / start.z; z = nz;
+      zeichne();
+    } else if (start.art === 'zieh') {
+      const dx = p[0].x - start.sx, dy = p[0].y - start.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 8) start.weit = true;
+      if (z <= 1.01 && mehrere) wisch = dx; else { x = start.x + dx; y = start.y + dy; }
+      zeichne();
+    }
+  });
+  function ende(e) {
+    if (!zeiger.has(e.pointerId)) return;
+    zeiger.delete(e.pointerId);
+    if (start && start.art === 'zieh' && zeiger.size === 0) {
+      const w = wisch; wisch = 0;
+      if (Math.abs(w) > 70) wechsle(w < 0 ? 1 : -1); else zeichne();
+      if (!start.weit && Date.now() - start.t < 300) {
+        const jetzt = Date.now(); const b = flaeche();
+        if (jetzt - tipp.t < 350 && Math.hypot(e.clientX - tipp.x, e.clientY - tipp.y) < 30) {
+          if (z > 1.5) { z = 1; zeichne(); } else zoomBei(3, e.clientX - b.left, e.clientY - b.top);
+          tipp = { t: 0, x: 0, y: 0 };
+        } else tipp = { t: jetzt, x: e.clientX, y: e.clientY };
+      }
+    }
+    start = null;
+    if (zeiger.size > 0) beginne();
+  }
+  buehne.addEventListener('pointerup', ende);
+  buehne.addEventListener('pointercancel', ende);
+  buehne.addEventListener('wheel', (e) => {
+    if (!bereit) return;
+    e.preventDefault();
+    const b = flaeche();
+    zoomBei(z * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), e.clientX - b.left, e.clientY - b.top);
+  }, { passive: false });
+  box.addEventListener('keydown', (e) => {
+    const schritt = 90;
+    if (e.key === 'Escape') { e.preventDefault(); schliesseUeberlagerung(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && z <= 1.01 && mehrere) { e.preventDefault(); wechsle(e.key === 'ArrowRight' ? 1 : -1); }
+    else if (e.key.startsWith('Arrow') && z > 1.01) {
+      e.preventDefault();
+      if (e.key === 'ArrowRight') x -= schritt; if (e.key === 'ArrowLeft') x += schritt;
+      if (e.key === 'ArrowDown') y -= schritt; if (e.key === 'ArrowUp') y += schritt;
+      zeichne();
+    } else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomMitte(1.4); }
+    else if (e.key === '-') { e.preventDefault(); zoomMitte(1 / 1.4); }
+    else if (e.key === '0') { e.preventDefault(); einpassen(); }
+    else if (e.key === 'Tab') { // Fokus bleibt im Betrachter
+      const f = [...box.querySelectorAll('button, a[href]')];
+      const n = f.indexOf(document.activeElement);
+      if (e.shiftKey && n <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && n === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  const beiGroesse = () => {
+    if (!bereit) return;
+    const b = flaeche(); const alt = fit;
+    fit = Math.min(b.width / nw, b.height / nh);
+    z = Math.max(1, z * alt / fit);
+    zeichne(); fest();
+  };
+  window.addEventListener('resize', beiGroesse);
+  const schliesse = () => {
+    clearTimeout(festT);
+    window.removeEventListener('resize', beiGroesse);
+    box.remove();
+    document.documentElement.classList.remove('pv-offen');
+    if (vorher && vorher.focus) vorher.focus({ preventScroll: true });
+  };
+  document.body.append(box);
+  document.documentElement.classList.add('pv-offen');
+  oeffneUeberlagerung(schliesse);
+  laden(i);
+  schliessK.focus();
+}
+
+/* ---------- Suche über alle Inhalte ---------- */
+const SUCH_GRUPPEN = ['Seiten', 'Räume', 'Betriebsstellen', 'Pläne', 'Elemente', 'Fehlerbilder', 'Klappen', 'Datenblätter', 'Züge', 'Abkürzungen'];
+const kuerzen = (t, n) => { t = String(t || ''); return t.length > n ? t.slice(0, n - 1).trimEnd() + ' …' : t; };
+function springeZu(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); }
+function zuBst(id) {
+  const r = raumVonBst(id);
+  zustand.seite = null; zustand.reiter = 'raum'; zustand.raum = r ? r.id : null; zustand.bst = id;
+  zustand.typ = zustand.element = zustand.stoerung = '';
+  render(); springeZu(id);
+}
+function zuDatenblatt(id) {
+  const r = raumVonBst(id);
+  zustand.seite = null; zustand.reiter = 'unterlagen'; zustand.raum = r ? r.id : null;
+  render(); springeZu('u-' + id);
+}
+function zuElement(el) {
+  zustand.seite = null; zustand.reiter = 'stoersuche'; zustand.bst = el.betriebsstelle; zustand.typ = el.typ;
+  zustand.element = el.id; zustand.stoerung = ''; zustand.suche = '';
+  render(); window.scrollTo(0, 0);
+}
+function zurStoersuche(fn) { return () => { zustand.seite = null; zustand.reiter = 'stoersuche'; fn(); }; }
+function suchIndex() {
+  const e = [];
+  const hierRaum = raumById(zustand.raum);
+  const neu = (gruppe, titel, zusatz, extra, los, bstId) => e.push({ gruppe, titel, zusatz: zusatz || '', t: norm(titel),
+    heu: norm([titel, zusatz, ...(extra || [])].filter(Boolean).join(' ')), los,
+    hier: !!(hierRaum && bstId && hierRaum.betriebsstellen.includes(bstId)) });
+  neu('Seiten', 'Übersicht', 'Alle Räume, Übersichtsplan, Bildfahrplan', ['Start'], () => { zustand.seite = null; zustand.raum = null; zustand.bst = null; zustand.reiter = 'raum'; render(); window.scrollTo(0, 0); });
+  if (daten.anlage && daten.anlage.betriebsfeld) neu('Seiten', 'Geschichte und Funktionsweise', 'Das Betriebsfeld', ['Historie', 'Finanzierung', 'Betriebsfeld'], zeigeBetriebsfeld);
+  neu('Seiten', 'Bildfahrplan Gesamtstrecke', 'Zeit-Weg-Linien aller Betriebsstellen', [], zeigeGesamt);
+  neu('Seiten', 'Störsuche', 'Störung Schritt für Schritt eingrenzen', ['Fehler', 'Störung'], () => wechsleReiter('stoersuche'));
+  neu('Seiten', 'QR-Codes drucken', 'Aushänge für die Räume', [], () => { location.href = 'qr.html'; });
+  if (!sitzung) neu('Seiten', 'Lehrer-Anmeldung', 'Inhalte bearbeiten', ['Login', 'Bearbeiten'], () => { zustand.seite = 'anmeldung'; render(); window.scrollTo(0, 0); });
+  for (const r of daten.raeume) neu('Räume', r.name, r.betriebsstellen.map((b) => bstById(b)?.name || b).join(', '), [], () => geheZuRaum(r.id));
+  for (const b of daten.betriebsstellen) {
+    const raum = raumVonBst(b.id);
+    neu('Betriebsstellen', b.name, [b.ril100, raum && raum.name, b.stellwerke.map((s) => s.name).join(', ')].filter(Boolean).join(' · '),
+      [b.kuerzel, b.stellwerke.map((s) => s.bauform).join(' ')], () => zuBst(b.id), b.id);
+    const plaene = planeVon(b);
+    for (const p of plaene) neu('Pläne', p.titel, '', [b.kuerzel, b.ril100], () => zeigePlan(p.src, plaene), b.id);
+    for (const z of datenblattZeilen(b)) neu('Datenblätter', z.feld + ': ' + kuerzen(z.wert, 80), b.name, [z.wert, b.kuerzel], () => zuDatenblatt(b.id), b.id);
+  }
+  const u = daten.anlage && daten.anlage.uebersichtsplan;
+  if (u && u.bild) neu('Pläne', u.titel, 'Ganzes Betriebsfeld', ['Übersicht'], () => zeigePlan(planQuelle(u.bild), [{ src: planQuelle(u.bild), titel: u.titel }]));
+  for (const el of daten.elemente) {
+    const b = bstById(el.betriebsstelle);
+    neu('Elemente', el.name, [b && b.name, el.typ, el.klappe ? 'Klappe ' + el.klappe : ''].filter(Boolean).join(' · '), [b && b.kuerzel, b && b.ril100], () => zuElement(el), el.betriebsstelle);
+  }
+  for (const s of daten.stoerungen) {
+    const el = elementById(s.element); if (!el) continue;
+    const b = bstById(el.betriebsstelle);
+    neu('Fehlerbilder', s.fehlerbild || 'ohne Fehlerbild', [el.name, b && b.kuerzel].filter(Boolean).join(' · '),
+      [s.ursache, s.anzeige, s.betriebsmittel, s.klappe, s.massnahme], zurStoersuche(() => waehleTreffer(s, el)));
+  }
+  for (const v of daten.vorlagen || []) neu('Fehlerbilder', v.fehlerbild || 'ohne Fehlerbild', 'Elementart ' + v.elementtyp, [v.anzeige, v.ursache, v.massnahme], zurStoersuche(() => waehleVorlage(v)));
+  for (const k of daten.klappen) {
+    const r = raumById(k.raum);
+    neu('Klappen', 'Klappe ' + k.nr, [r && r.name, k.lage].filter(Boolean).join(' · '), [k.nr], zurStoersuche(() => { zustand.suche = k.nr; render(); window.scrollTo(0, 0); }));
+  }
+  const zuege = new Set();
+  for (const fp of daten.fahrplaene || []) for (const z of fp.zeilen || []) {
+    if (!z.nr || zuege.has(z.nr + '|' + fp.betriebsstelle)) continue;
+    zuege.add(z.nr + '|' + fp.betriebsstelle);
+    const b = bstById(fp.betriebsstelle);
+    neu('Züge', [z.zug, z.nr].filter(Boolean).join(' '), [b && b.name, [z.von, z.nach].filter(Boolean).join(' → '), fp.fenster].filter(Boolean).join(' · '), [], () => zuDatenblatt(fp.betriebsstelle), fp.betriebsstelle);
+  }
+  for (const [k, a] of abkMuster().map) neu('Abkürzungen', a.wort, a.lang + (a.text ? '. ' + a.text : ''), [a.lang], null);
+  return e;
+}
+function lupe() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '20'); s.setAttribute('height', '20'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
+  return s;
+}
+function oeffneSuche() {
+  if (ueberlagerung || !daten) return;
+  schliesseAbk();
+  const index = suchIndex();
+  const vorher = document.activeElement;
+  const feld = h('input', { type: 'search', class: 'gs-feld', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go',
+    placeholder: 'Raum, Signal, Weiche, Zugnummer, Abkürzung …', 'aria-label': 'Suchbegriff',
+    role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'gs-liste', 'aria-autocomplete': 'list' });
+  const liste = h('div', { class: 'gs-liste', id: 'gs-liste', role: 'listbox', 'aria-label': 'Treffer' });
+  const status = h('p', { class: 'gs-status', 'aria-live': 'polite' });
+  const box = h('div', { class: 'gs', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Suche' },
+    h('div', { class: 'gs-fenster' },
+      h('div', { class: 'gs-kopf' }, h('span', { class: 'gs-lupe' }, lupe()), feld,
+        h('button', { type: 'button', class: 'knopf', onclick: () => schliesseUeberlagerung() }, 'Schließen')),
+      status, liste));
+  let wahl = []; let aktiv = 0;
+  function gruppe(name, eintraege) {
+    const g = h('div', { role: 'group', 'aria-label': name }, h('div', { class: 'gs-gruppe', 'aria-hidden': 'true' }, name));
+    for (const x of eintraege) {
+      if (!x.los) { g.append(h('div', { class: 'gs-erkl', role: 'option', 'aria-disabled': 'true' }, h('strong', {}, x.titel), ' ', x.zusatz)); continue; }
+      const n = wahl.length; wahl.push(x);
+      g.append(h('button', { type: 'button', class: 'gs-treffer', id: 'gs-o-' + n, role: 'option', tabindex: '-1', 'aria-selected': 'false',
+        onclick: () => waehle(n), onpointermove: () => { if (aktiv !== n) { aktiv = n; markiere(false); } } },
+        h('strong', {}, x.titel), x.zusatz ? h('span', {}, x.zusatz) : null));
+    }
+    liste.append(g);
+  }
+  function suche() {
+    const roh = feld.value.trim();
+    const worte = roh.split(/\s+/).map(norm).filter(Boolean);
+    liste.replaceChildren(); wahl = []; aktiv = 0;
+    if (!worte.length) {
+      status.textContent = 'Zum Beispiel „Weiche 4“, „Zs 1“, „Fdl“, „Verschlussplan“ oder eine Zugnummer.';
+      gruppe('Räume', index.filter((x) => x.gruppe === 'Räume'));
+      markiere(false); return;
+    }
+    const q = worte.join('');
+    const treffer = [];
+    for (const x of index) {
+      const p = x.t === q ? 100 : x.t.startsWith(q) ? 80 : x.t.includes(q) ? 60 : x.heu.includes(q) ? 40 : worte.length > 1 && worte.every((w) => x.heu.includes(w)) ? 20 : 0;
+      if (p) treffer.push({ p: p + (x.hier ? 5 : 0), x }); // Treffer aus dem eigenen Raum zuerst
+    }
+    if (!treffer.length) { status.textContent = 'Nichts gefunden für „' + roh + '“. Prüfe die Schreibweise oder versuche einen kürzeren Begriff.'; return; }
+    status.textContent = treffer.length + ' Treffer';
+    const gruppen = SUCH_GRUPPEN.map((g) => {
+      const t = treffer.filter((r) => r.x.gruppe === g).sort((a, b) => b.p - a.p || a.x.titel.localeCompare(b.x.titel, 'de', { numeric: true }));
+      return { g, t, best: t.length ? t[0].p : 0 };
+    }).filter((r) => r.t.length).sort((a, b) => b.best - a.best || SUCH_GRUPPEN.indexOf(a.g) - SUCH_GRUPPEN.indexOf(b.g));
+    for (const r of gruppen) gruppe(r.g, r.t.slice(0, r.g === 'Abkürzungen' ? 3 : 6).map((t) => t.x));
+    markiere(false);
+  }
+  function markiere(sichtbar) {
+    wahl.forEach((_, n) => { const el = document.getElementById('gs-o-' + n); if (el) el.setAttribute('aria-selected', n === aktiv ? 'true' : 'false'); });
+    const a = document.getElementById('gs-o-' + aktiv);
+    if (a) { feld.setAttribute('aria-activedescendant', a.id); if (sichtbar) a.scrollIntoView({ block: 'nearest' }); }
+    else feld.removeAttribute('aria-activedescendant');
+  }
+  function waehle(n) { const x = wahl[n]; if (x) schliesseUeberlagerung(x.los); }
+  feld.addEventListener('input', suche);
+  feld.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (wahl.length) { aktiv = (aktiv + (e.key === 'ArrowDown' ? 1 : -1) + wahl.length) % wahl.length; markiere(true); }
+    } else if (e.key === 'Enter') { e.preventDefault(); waehle(aktiv); }
+  });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); schliesseUeberlagerung(); } });
+  box.addEventListener('click', (e) => { if (e.target === box) schliesseUeberlagerung(); });
+  const schliesse = () => {
+    box.remove();
+    document.documentElement.classList.remove('gs-offen');
+    if (vorher && vorher.focus) vorher.focus({ preventScroll: true });
+  };
+  document.body.append(box);
+  document.documentElement.classList.add('gs-offen');
+  oeffneUeberlagerung(schliesse);
+  suche();
+  feld.focus();
+}
+
+/* ---------- Abkürzungen antippbar ---------- */
+/* Allgemeine Fachbegriffe des Eisenbahnbetriebs (Signalbuch, Fahrdienstvorschrift, DR-Bauformen).
+   Abkürzungen, die in den Plänen nicht erklärt sind (Tasten im Pultplan, Merkhinweise), stehen hier bewusst nicht. */
+const ABKUERZUNGEN = [
+  ['Fdl', 'Fahrdienstleiter', 'Regelt die Zugfahrten auf seiner Betriebsstelle und stellt dafür die Fahrwege ein.'],
+  ['Bf', 'Bahnhof', ''],
+  ['Bk', 'Blockstelle', 'Betriebsstelle auf der freien Strecke. Sie teilt die Strecke in Blockabschnitte, in jedem darf nur ein Zug fahren.'],
+  ['Abzw', 'Abzweigstelle', 'Betriebsstelle auf der freien Strecke, an der Züge auf eine andere Strecke übergehen können.'],
+  ['Stw', 'Stellwerk', ''],
+  ['ESTW', 'Elektronisches Stellwerk', ''],
+  ['ESTW-UZ', 'Unterzentrale eines elektronischen Stellwerks', ''],
+  ['GS', 'Gleisbildstellwerk', 'Stellwerk, das über einen Stelltisch mit Gleisbild bedient wird.'],
+  ['GS II DR', 'Gleisbildstellwerk der Bauform GS II DR', 'Relaisstellwerk der Deutschen Reichsbahn.'],
+  ['GS III Sp 68', 'Gleisbildstellwerk der Bauform GS III Sp 68', 'Relaisstellwerk der Deutschen Reichsbahn in Spurplantechnik.'],
+  ['AB 60', 'Automatischer Streckenblock AB 60', 'Selbsttätiger Streckenblock der Deutschen Reichsbahn.'],
+  ['AB 63', 'Automatischer Streckenblock AB 63', 'Selbsttätiger Streckenblock der Deutschen Reichsbahn.'],
+  ['AB 70', 'Automatischer Streckenblock AB 70', 'Selbsttätiger Streckenblock der Deutschen Reichsbahn.'],
+  ['RB II 60', 'Relaisblock RB II 60', 'Streckenblock der Deutschen Reichsbahn in Relaistechnik.'],
+  ['DR', 'Deutsche Reichsbahn', 'Staatsbahn der DDR, bis 1993.'],
+  ['DB', 'Deutsche Bahn', ''],
+  ['Zs 1', 'Ersatzsignal', 'Erlaubt, am Halt zeigenden oder gestörten Hauptsignal ohne schriftlichen Befehl vorbeizufahren.'],
+  ['Zs 2', 'Richtungsanzeiger', ''],
+  ['Zs 3', 'Geschwindigkeitsanzeiger', ''],
+  ['Zs 6', 'Gegengleisanzeiger', ''],
+  ['Zs 8', 'Gegengleisfahrt-Ersatzsignal', 'Erlaubt, am Halt zeigenden oder gestörten Hauptsignal vorbeizufahren und auf dem Gegengleis weiterzufahren.'],
+  ['Hp 0', 'Halt', 'Signalbegriff an Hauptsignalen.'],
+  ['Hp 1', 'Fahrt', 'Signalbegriff an Hauptsignalen.'],
+  ['Hp 2', 'Langsamfahrt', 'Signalbegriff an Hauptsignalen.'],
+  ['Sh 0', 'Halt! Fahrverbot', ''],
+  ['Sh 1', 'Fahrverbot aufgehoben', ''],
+  ['Ra 10', 'Rangierhalttafel', 'Über die Tafel hinaus darf nicht rangiert werden.'],
+  ['Ra 11', 'Wartezeichen', 'Vor der Weiterfahrt den Auftrag zur Rangierfahrt abwarten.'],
+  ['Ra 12', 'Grenzzeichen', 'Bis hierhin darf ein Gleis besetzt sein, ohne Fahrten auf dem Nachbargleis zu gefährden.'],
+  ['Ne 1', 'Trapeztafel', 'Kennzeichnet die Stelle, an der bestimmte Züge vor einer Betriebsstelle halten müssen.'],
+  ['Hl', 'Hl-Signale', 'Lichtsignalsystem der Deutschen Reichsbahn.'],
+  ['PZB', 'Punktförmige Zugbeeinflussung', 'Überwacht an Signalen, ob der Triebfahrzeugführer richtig reagiert, und bremst sonst den Zug.'],
+  ['GSM-R', 'Zugfunk GSM-R', 'Digitaler Mobilfunk der Eisenbahn.'],
+  ['VzG', 'Verzeichnis der örtlich zulässigen Geschwindigkeiten', 'Die Nummer dahinter ist die Streckennummer.'],
+  ['Ril 100', 'Richtlinie 100', 'Verzeichnis der Betriebsstellen und ihrer Abkürzungen.'],
+  ['Ril 301', 'Richtlinie 301', 'Signalbuch.'],
+  ['Ril 408', 'Richtlinie 408', 'Fahrdienstvorschrift: Züge fahren und Rangieren.'],
+  ['Ril 482', 'Richtlinie 482', 'Signalanlagen bedienen.'],
+  ['DV 408', 'Dienstvorschrift 408', 'Fahrdienstvorschriften der Deutschen Reichsbahn.'],
+  ['DV 873', 'Dienstvorschrift 873', 'Dienstvorschrift der Deutschen Reichsbahn. Die DV 873/51 ist laut den Unterlagen die Bedienvorschrift für das GS III Sp 68.'],
+  ['HV 73', 'Handverschluss HV 73', 'Sichert eine Weiche von Hand in ihrer Lage.'],
+  ['BÜ', 'Bahnübergang', ''],
+  ['BÜP', 'Bahnübergangsposten', 'Mitarbeiter, der einen Bahnübergang vor Ort sichert.'],
+  ['Tfz', 'Triebfahrzeug', ''],
+  ['Tf', 'Triebfahrzeugführer', ''],
+  ['RB', 'Regionalbahn', 'Zuggattung im Nahverkehr.'],
+  ['RE', 'Regional-Express', 'Zuggattung im Nahverkehr mit weniger Halten als die Regionalbahn.'],
+  ['ICE', 'Intercity-Express', 'Zuggattung im Fernverkehr.'],
+  ['Esig', 'Einfahrsignal', ''],
+  ['Asig', 'Ausfahrsignal', ''],
+  ['Zsig', 'Zwischensignal', ''],
+  ['Bksig', 'Blocksignal', ''],
+  ['Vsig', 'Vorsignal', ''],
+  ['Fstr', 'Fahrstraße', ''],
+  ['Dweg', 'Durchrutschweg', ''],
+  ['H0', 'Baugröße H0', 'Modellbahn-Baugröße mit 16,5 mm Spurweite.'],
+  ['EBF', 'Eisenbahnbetriebsfeld', '']
+];
+const ABK_QUELLE = 'Allgemeine Erklärung, nicht aus den Unterlagen des Betriebsfelds.';
+const ABK_AUS = 'a, button, select, option, input, textarea, summary, label, h1, h2, h3, th, svg, .abk, .klappenschild, .gleisbild, .tafel-kopf, .fuss, .gs, .pv';
+let abkCache = null;
+function abkMuster() {
+  const ril = daten.betriebsstellen.filter((b) => b.ril100).map((b) => b.ril100 + '|' + b.name).join(';');
+  if (abkCache && abkCache.ril === ril) return abkCache;
+  const map = new Map();
+  for (const [wort, lang, text] of ABKUERZUNGEN) map.set(wort.replace(/\s+/g, ''), { wort, lang, text, quelle: ABK_QUELLE });
+  for (const b of daten.betriebsstellen) {
+    if (!b.ril100 || map.has(b.ril100.replace(/\s+/g, ''))) continue;
+    map.set(b.ril100.replace(/\s+/g, ''), { wort: b.ril100, lang: b.name, text: 'Kürzel der Betriebsstelle nach Ril 100.', quelle: 'Aus den Daten der App.' });
+  }
+  const alt = [...map.values()].map((a) => a.wort).sort((a, b) => b.length - a.length)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s?')).join('|');
+  let re = null;
+  try { re = new RegExp('(^|[^\\p{L}\\p{N}])(' + alt + ')(?![\\p{L}\\p{N}])', 'gu'); } catch { re = null; }
+  abkCache = { ril, map, re };
+  return abkCache;
+}
+/* Kennzeichnet in jedem Abschnitt das erste Vorkommen einer bekannten Abkürzung. Antippen zeigt die Erklärung. */
+function markiereAbk(wurzel) {
+  if (zustand.seite === 'anmeldung' || (!zustand.seite && zustand.reiter === 'bearbeiten')) return;
+  const m = abkMuster();
+  if (!m.re) return;
+  const knoten = [];
+  const gang = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT);
+  for (let n = gang.nextNode(); n; n = gang.nextNode()) {
+    const p = n.parentElement;
+    if (p && /[A-ZÄÖÜ]/.test(n.nodeValue) && !p.closest(ABK_AUS)) knoten.push(n);
+  }
+  const gesehen = new Map();
+  for (const n of knoten) {
+    const text = n.nodeValue;
+    const bereich = n.parentElement.closest('table, details, .befund, .abschnitt, section') || wurzel;
+    let set = gesehen.get(bereich);
+    if (!set) gesehen.set(bereich, set = new Set());
+    const teile = []; let pos = 0; let t;
+    m.re.lastIndex = 0;
+    while ((t = m.re.exec(text))) {
+      const wort = t[2]; const k = wort.replace(/\s+/g, ''); const anfang = t.index + t[1].length;
+      if (set.has(k) || !m.map.has(k)) continue;
+      set.add(k);
+      teile.push(text.slice(pos, anfang), h('button', { type: 'button', class: 'abk', 'data-abk': k, 'aria-expanded': 'false' }, wort));
+      pos = anfang + wort.length;
+    }
+    if (teile.length) { teile.push(text.slice(pos)); n.replaceWith(...teile.filter((x) => x !== '')); }
+  }
+}
+let abkPop = null;
+function zeigeAbk(k) {
+  schliesseAbk();
+  const a = abkMuster().map.get(k.dataset.abk);
+  if (!a) return;
+  const el = h('div', { class: 'abk-pop', role: 'tooltip', id: 'abk-pop' },
+    h('strong', {}, k.textContent.trim() + ': ' + a.lang), a.text ? h('span', {}, a.text) : null, h('span', { class: 'abk-quelle' }, a.quelle));
+  document.body.append(el);
+  const breite = Math.min(320, document.documentElement.clientWidth - 16);
+  el.style.width = breite + 'px';
+  const r = k.getBoundingClientRect();
+  const links = Math.min(Math.max(8, r.left), document.documentElement.clientWidth - breite - 8);
+  let oben = r.bottom + 6;
+  if (oben + el.offsetHeight > window.innerHeight - 8 && r.top - 6 - el.offsetHeight > 8) oben = r.top - 6 - el.offsetHeight;
+  el.style.left = (links + window.scrollX) + 'px';
+  el.style.top = (oben + window.scrollY) + 'px';
+  k.setAttribute('aria-expanded', 'true');
+  k.setAttribute('aria-describedby', 'abk-pop');
+  abkPop = { el, knopf: k };
+}
+function schliesseAbk() {
+  if (!abkPop) return;
+  abkPop.el.remove();
+  abkPop.knopf.setAttribute('aria-expanded', 'false');
+  abkPop.knopf.removeAttribute('aria-describedby');
+  abkPop = null;
 }
 
 start();
