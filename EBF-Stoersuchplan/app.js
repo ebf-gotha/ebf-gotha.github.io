@@ -350,12 +350,12 @@ function seiteRaum() {
         h('p', { style: 'margin:.6rem 0 0;max-width:40rem' }, daten.anlage.kurz),
         h('p', { class: 'tafel-zusatz', style: 'margin:.6rem 0 0' }, 'In jedem Raum hängt ein QR-Code. Scanne ihn, dann öffnet sich der Plan für genau diesen Raum.'),
         h('div', { class: 'knopfreihe' }, h('button', { class: 'knopf knopf-haupt', type: 'button', onclick: () => wechsleReiter('stoersuche') }, 'Störung suchen'), daten.anlage.betriebsfeld ? h('button', { class: 'knopf', type: 'button', onclick: zeigeBetriebsfeld }, 'Geschichte und Funktionsweise lesen') : null)),
-      h('section', { class: 'abschnitt' }, h('h2', {}, 'Räume'), raumGitter()),
       uebersichtsplanAbschnitt(),
       h('section', { class: 'abschnitt' }, h('h2', {}, 'Bildfahrplan'),
         h('p', { class: 'text' }, 'Zeit und Weg in einem Diagramm, für alle Betriebsstellen eines Rings. Grundlage sind die Übungsfahrpläne und der Mittellastfahrplan.'),
         h('div', { class: 'knopfreihe' }, h('button', { class: 'knopf knopf-haupt', type: 'button', onclick: zeigeGesamt }, 'Bildfahrplan Gesamtstrecke'))),
-      anlageAbschnitt(false));
+      anlageAbschnitt(false),
+      h('section', { class: 'abschnitt' }, h('h2', {}, 'Räume'), raumGitter()));
   }
 
   const bsts = raum.betriebsstellen.map(bstById).filter(Boolean);
