@@ -1,5 +1,5 @@
 /* Offline-Speicher: App-Dateien zuerst aus dem Cache, daten.json immer zuerst aus dem Netz. */
-const CACHE = 'ebf-stoersuche-v40';
+const CACHE = 'ebf-stoersuche-v41';
 const DATEIEN = ['./', 'index.html', 'styles.css', 'app.js', 'vordrucke.js', 'daten.json', 'manifest.webmanifest', 'icon.svg', 'fachschule-gotha-logo.jpg'];
 
 self.addEventListener('install', (e) => {
@@ -31,6 +31,15 @@ self.addEventListener('fetch', (e) => {
       if (antwort.ok) { const kopie = antwort.clone(); caches.open(CACHE).then((c) => c.put(e.request, kopie)); }
       return antwort;
     })));
+    return;
+  }
+
+  // Fotos: zuerst aus dem Netz, damit ein ausgetauschtes Bild gleich erscheint; ohne Netz aus dem Speicher
+  if (url.pathname.includes('/fotos/')) {
+    e.respondWith(fetch(e.request).then((antwort) => {
+      if (antwort.ok) { const kopie = antwort.clone(); caches.open(CACHE).then((c) => c.put(e.request, kopie)); }
+      return antwort;
+    }).catch(() => caches.match(e.request)));
     return;
   }
 

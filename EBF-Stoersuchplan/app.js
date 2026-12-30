@@ -371,6 +371,7 @@ function seiteRaum() {
           h('span', { class: 'stw' }, b.stellwerke.map((s) => s.name).join(', '))))))),
     bsts.map((b) => h('section', { class: 'abschnitt', id: b.id },
       h('div', { class: 'bst-kopf' }, h('h2', {}, b.name), h('span', { class: 'strecke' }, b.strecke === 'nebenbahn' ? 'Nebenbahn' : 'Hauptbahn'), b.ril100 ? h('span', { class: 'strecke', title: 'Kürzel nach Ril 100' }, b.ril100) : null),
+      h('div', { class: 'bst-zwei' }, h('div', { class: 'bst-text' },
       h('div', { class: 'tab-wrap' }, h('table', {},
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Stellwerk'), h('th', { scope: 'col' }, 'Bauform'))),
         h('tbody', {}, b.stellwerke.map((s) => h('tr', {}, h('td', { class: 'kennz' }, s.name), h('td', {}, s.bauform)))))),
@@ -378,7 +379,8 @@ function seiteRaum() {
       b.historie ? h('p', { class: 'text' }, b.historie) : null,
       h('div', { class: 'knopfreihe' },
         h('button', { class: 'knopf knopf-haupt', type: 'button', onclick: () => { zustand.bst = b.id; zustand.typ = zustand.element = zustand.stoerung = ''; wechsleReiter('stoersuche'); } }, 'Störung suchen in ' + b.kuerzel),
-        h('button', { class: 'knopf', type: 'button', onclick: () => wechsleReiter('unterlagen') }, 'Datenblatt und Gleisplan')),
+        h('button', { class: 'knopf', type: 'button', onclick: () => wechsleReiter('unterlagen') }, 'Datenblatt und Gleisplan'))),
+        fotoBlock(b)),
       gleisplanBlock(b, true))),
     h('section', { class: 'abschnitt' },
       h('h2', {}, 'Klappen in diesem Raum'),
@@ -519,6 +521,22 @@ function bildFigur(src, alt, text) {
 }
 /* Gleisplan seitlich schiebbar: beim Öffnen steht die Planmitte (der Bahnhof) im Fenster */
 function planMitte(a) { if (a && a.scrollWidth > a.clientWidth) a.scrollLeft = (a.scrollWidth - a.clientWidth) / 2; }
+/* Fotos zum Stellwerk: Datei mit festem Namen in fotos/ ablegen (Liste in fotos/LIESMICH.txt).
+   Fehlt die Datei, erscheint an der Stelle nichts. Wird ein Stellwerk umbenannt, ändert sich auch der Dateiname. */
+const fotoName = (name) => name.toLowerCase().replace(/^stellwerk\s*/, '').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ä/g, 'ae').replace(/[^a-z0-9]+/g, '-') || 'stellwerk';
+function fotoBlock(b) {
+  const liste = b.stellwerke.map((s) => ({ src: 'fotos/' + b.id + '-' + fotoName(s.name) + '.jpg', titel: s.name + ' ' + b.name + ' von vorn', kurz: s.name + ' von vorn' }))
+    .concat({ src: 'fotos/' + b.id + '-anlage.jpg', titel: 'Modellbahn ' + b.name + ' von oben', kurz: 'Modellbahn von oben' });
+  return h('div', { class: 'fotos' }, liste.map((f) => {
+    const figur = h('figure', { class: 'foto', hidden: true });
+    figur.append(h('a', { href: f.src, target: '_blank', rel: 'noopener',
+      onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault();
+        zeigePlan(f.src, liste.filter((x) => document.querySelector('.foto:not([hidden]) a[href="' + x.src + '"]'))); } },
+      h('img', { src: f.src, alt: f.titel, onload: () => { figur.hidden = false; }, onerror: () => figur.remove() })),
+      h('figcaption', { class: 'leise klein' }, f.kurz + ' (antippen zum Vergrößern)'));
+    return figur;
+  }));
+}
 function gleisplanBlock(b, aufgeklappt) {
   if (!b.gleisplan) return null;
   return h('details', { class: 'fl-block', open: aufgeklappt, ontoggle: (e) => { const d = e.target; setTimeout(() => planMitte(d.querySelector('a[data-plan]')), 0); } },

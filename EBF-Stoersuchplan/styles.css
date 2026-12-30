@@ -670,3 +670,14 @@ main { min-height: 100vh; }
   .bf .fp-wahl { flex-wrap: nowrap; gap: .25rem; }
   .bf .fp-wahl .fp-knopf { flex: 1 1 0; min-width: 0; min-height: 2.75rem; padding: .3rem .1rem; font-size: .8rem; }
 }
+
+/* Stellwerksfotos klein neben dem Text */
+.bst-zwei { display: flex; align-items: flex-start; gap: 1.25rem; }
+.bst-text { flex: 1; min-width: 0; }
+.fotos { flex: 0 0 14rem; display: flex; flex-direction: column; gap: .75rem; margin-top: .75rem; }
+.fotos:not(:has(.foto:not([hidden]))) { display: none; }
+.foto { margin: 0; }
+.foto[hidden] { display: none; }
+.foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--linie); border-radius: 6px; display: block; }
+.foto figcaption { margin-top: .25rem; }
+@media (max-width: 46rem) { .bst-zwei { display: block; } .fotos { flex-direction: row; flex-wrap: wrap; } .foto { flex: 1 1 9rem; max-width: 14rem; } }
