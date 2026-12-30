@@ -623,3 +623,50 @@ dialog.frage h3 { margin-top: 0; }
 @media (max-width: 40rem) {
 }
 @media print { .db-sprung, .bf-vollreihe { display: none; } .db-gruppe { break-inside: avoid; } }
+/* Direktsuche in der Störsuche: wie die übrigen Felder */
+#suche { font: 1rem var(--text); color: var(--tinte); background: #fff; width: 100%; max-width: 39rem; box-sizing: border-box; border: 1.5px solid var(--linie); border-radius: 4px; padding: .55rem .6rem; min-height: 2.75rem; }
+#suche:focus { border-color: var(--tafel); }
+
+/* ===== Tabellen und Startseite (v39) ===== */
+/* Tabellen: eine Karte, blaue Kopfzeile, ruhige Zeilen, erste Spalte als Anker */
+table { border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; font-variant-numeric: tabular-nums; }
+.tab-wrap > table { margin-bottom: .9rem; }
+thead th { background: var(--blau); color: #fff; font: 600 .92rem var(--din); letter-spacing: .01em; border-bottom: 0; padding: .6rem .75rem; }
+td, tbody th { padding: .55rem .75rem; border-bottom: 1px solid #e6eaee; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr:nth-child(even) > * { background: #f5f8fc; }
+tbody tr:hover > * { background: var(--blau-hell); }
+tbody tr > :first-child { font-family: var(--din); font-weight: 600; color: var(--tinte); }
+.datenblatt th { background: var(--blau-hell); width: 14rem; }
+.datenblatt tbody tr > td { background: #fff; }
+
+/* Startseite: Räume als Stationsschilder */
+.raumgitter { gap: .8rem; }
+.raumgitter a { border: 2px solid var(--blau); border-radius: 6px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
+.raumgitter strong { background: var(--blau); color: #fff; padding: .5rem .8rem; font-size: 1.35rem; }
+.raumgitter span { padding: .55rem .8rem .7rem; font-size: .95rem; color: var(--tinte); }
+.raumgitter a:hover { border-color: var(--db-rot); background: #fff; }
+.raumgitter a:hover strong { background: var(--db-rot); }
+
+/* „Noch offen": voller Rahmen statt Seitenbalken */
+.db-offen { border: 1.5px solid #c99a00; }
+
+/* Gleisplaene gross und seitlich schiebbar */
+.gleisplan > a[data-plan^="Gleisplan"] { display: block; overflow-x: auto; background: #fff; border: 1px solid var(--linie); border-radius: 6px; }
+.gleisplan > a[data-plan^="Gleisplan"] > img { display: block; height: 360px; width: auto; max-width: none; border: 0; filter: brightness(.75) contrast(2.2); }
+@media (max-width: 40rem) { .gleisplan > a[data-plan^="Gleisplan"] > img { height: 260px; } }
+@media print { .gleisplan > a[data-plan^="Gleisplan"] { overflow: visible; } .gleisplan > a[data-plan^="Gleisplan"] > img { height: auto; width: 100%; } }
+
+/* Vorschau: Handy-Kopf kompakt, alle Reiter sichtbar, kein Springen beim Laden */
+main { min-height: 100vh; }
+@media screen and (max-width: 40rem) {
+  .kopf-in { padding: .35rem .75rem; gap: .35rem; }
+  .kopf-rechts { width: 100%; flex-wrap: nowrap; }
+  .raumwahl { flex: 1; min-width: 0; }
+  .raumwahl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .raumwahl select { width: 100%; min-width: 0; }
+  .reiter { padding: 0; overflow: visible; }
+  .reiter button, .reiter .reiter-konto { flex: 1 1 0; min-width: 0; margin: 0; white-space: normal; font-size: .82rem; line-height: 1.2; padding: .35rem .2rem; }
+  .bf .fp-wahl { flex-wrap: nowrap; gap: .25rem; }
+  .bf .fp-wahl .fp-knopf { flex: 1 1 0; min-width: 0; min-height: 2.75rem; padding: .3rem .1rem; font-size: .8rem; }
+}

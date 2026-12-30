@@ -349,7 +349,7 @@ function seiteRaum() {
         h('div', { class: 'tafel-kopf' }, h('h1', {}, daten.anlage.name)),
         h('p', { style: 'margin:.6rem 0 0;max-width:40rem' }, daten.anlage.kurz),
         h('p', { class: 'tafel-zusatz', style: 'margin:.6rem 0 0' }, 'In jedem Raum hängt ein QR-Code. Scanne ihn, dann öffnet sich der Plan für genau diesen Raum.'),
-        daten.anlage.betriebsfeld ? h('div', { class: 'knopfreihe' }, h('button', { class: 'knopf knopf-haupt', type: 'button', onclick: zeigeBetriebsfeld }, 'Geschichte und Funktionsweise lesen')) : null),
+        h('div', { class: 'knopfreihe' }, h('button', { class: 'knopf knopf-haupt', type: 'button', onclick: () => wechsleReiter('stoersuche') }, 'Störung suchen'), daten.anlage.betriebsfeld ? h('button', { class: 'knopf', type: 'button', onclick: zeigeBetriebsfeld }, 'Geschichte und Funktionsweise lesen') : null)),
       h('section', { class: 'abschnitt' }, h('h2', {}, 'Räume'), raumGitter()),
       uebersichtsplanAbschnitt(),
       h('section', { class: 'abschnitt' }, h('h2', {}, 'Bildfahrplan'),
@@ -376,10 +376,10 @@ function seiteRaum() {
         h('tbody', {}, b.stellwerke.map((s) => h('tr', {}, h('td', { class: 'kennz' }, s.name), h('td', {}, s.bauform)))))),
       h('p', { class: 'text' }, h('strong', {}, 'Streckenblock: '), b.streckenblock || 'nicht erfasst'),
       b.historie ? h('p', { class: 'text' }, b.historie) : null,
-      gleisplanBlock(b, true),
       h('div', { class: 'knopfreihe' },
         h('button', { class: 'knopf knopf-haupt', type: 'button', onclick: () => { zustand.bst = b.id; zustand.typ = zustand.element = zustand.stoerung = ''; wechsleReiter('stoersuche'); } }, 'Störung suchen in ' + b.kuerzel),
-        h('button', { class: 'knopf', type: 'button', onclick: () => wechsleReiter('unterlagen') }, 'Datenblatt und Gleisplan')))),
+        h('button', { class: 'knopf', type: 'button', onclick: () => wechsleReiter('unterlagen') }, 'Datenblatt und Gleisplan')),
+      gleisplanBlock(b, true))),
     h('section', { class: 'abschnitt' },
       h('h2', {}, 'Klappen in diesem Raum'),
       klappen.length
@@ -514,12 +514,14 @@ function bildFigur(src, alt, text) {
   return h('figure', { class: 'gleisplan', style: 'margin:0' },
     h('a', { href: src, target: '_blank', rel: 'noopener', 'data-plan': alt,
       onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); zeigePlan(src); } },
-      h('img', { src, alt, loading: 'lazy' })),
+      h('img', { src, alt, loading: 'lazy', onload: (e) => { const a = e.target.parentElement; setTimeout(() => planMitte(a), 0); } })),
     h('figcaption', { class: 'leise klein' }, text || 'Antippen zum Vergrößern.'));
 }
+/* Gleisplan seitlich schiebbar: beim Öffnen steht die Planmitte (der Bahnhof) im Fenster */
+function planMitte(a) { if (a && a.scrollWidth > a.clientWidth) a.scrollLeft = (a.scrollWidth - a.clientWidth) / 2; }
 function gleisplanBlock(b, aufgeklappt) {
   if (!b.gleisplan) return null;
-  return h('details', { class: 'fl-block', open: aufgeklappt },
+  return h('details', { class: 'fl-block', open: aufgeklappt, ontoggle: (e) => { const d = e.target; setTimeout(() => planMitte(d.querySelector('a[data-plan]')), 0); } },
     h('summary', {}, 'Gleisplan ' + b.name),
     h('div', { class: 'fl-bild' }, bildFigur(b.gleisplan, 'Gleisplan ' + b.name)));
 }
@@ -1126,7 +1128,7 @@ const bfGesamt = { ring: 'haupt', quelle: 'uebung', fenster: null };
 function bfFensterListe(quelle) {
   const f = [];
   for (const t of daten.fahrplaene || []) {
-    if (t.fenster === 'ganztägig' || (quelle === 'mittellast') !== /Mittellast/.test(t.fenster)) continue;
+    if (!t.fenster || !t.zeilen.length || t.fenster === 'ganztägig' || (quelle === 'mittellast') !== /Mittellast/.test(t.fenster)) continue;
     if (!f.includes(t.fenster)) f.push(t.fenster);
   }
   return f.sort((a, c) => parseInt(a, 10) - parseInt(c, 10));
@@ -1184,7 +1186,6 @@ function seiteGesamt() {
     fl.length ? gruppe('Zeitfenster', fl.map((f) => knopf(f.replace(/ · Mittellast/, ''), f === fenster, () => { w.fenster = f; render(); }))) : null,
     bfTagWahl(),
     grafik && grafik.fehlen.length ? h('p', { class: 'leer' }, 'In diesem Zeitfenster liegt kein Fahrplan vor für: ' + grafik.fehlen.join(', ') + '. Dort bleibt die Spalte leer.') : null,
-    grafik ? vollbildKnopf(grafik.wrap, info, 'Bildfahrplan ' + ring.name) : null,
     grafik ? vollbildKnopf(grafik.wrap, info, 'Bildfahrplan ' + ring.name) : null,
     grafik ? grafik.wrap : leer('Für diese Quelle gibt es keinen Fahrplan.', false),
     info,
