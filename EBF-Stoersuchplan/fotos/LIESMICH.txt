@@ -1,0 +1,22 @@
+Fotos fuer die Raumseiten
+
+So geht es: Foto in diesen Ordner legen und genau so benennen wie unten.
+Nur .jpg, alles klein geschrieben. Quer im Format 4:3, etwa 1600 Pixel breit reicht.
+Keine Personen im Bild, die Seite ist oeffentlich.
+Was fehlt, wird einfach nicht angezeigt.
+
+Raum 1     bk-gruen-stellwerk.jpg         bk-gruen-anlage.jpg
+Raum 2     hoersel-b1.jpg                 hoersel-anlage.jpg
+Raum 3     carolafels-b1.jpg              carolafels-anlage.jpg
+Raum 4     tessin-b1.jpg                  tessin-anlage.jpg
+Raum 5     adorf-b1.jpg                   adorf-anlage.jpg
+           adorf-estw-uz-adorf.jpg
+Raum 6     langmoor-w1.jpg                langmoor-anlage.jpg
+           langmoor-b2.jpg
+           bk-heide-stellwerk.jpg         bk-heide-anlage.jpg
+Raum 7     neben-b1.jpg                   neben-anlage.jpg
+Raum 8/9   schoenhausen-b1.jpg            schoenhausen-anlage.jpg
+           schoenhausen-w2.jpg
+           muehlbach-b1.jpg               muehlbach-anlage.jpg
+
+Zum Hochladen: github.com/ebf-gotha/ebf-gotha.github.io/upload/main/EBF-Stoersuchplan/fotos
